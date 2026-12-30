@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --gold: #d4af37;
+    --gold-light: #f4df9e;
+    --obsidian: #07070a;
+    --panel: rgba(12, 12, 17, 0.86);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #07070a;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-display {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+/* Custom sleek dark-gold scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.55);
+}
+
+/* Custom gold range slider */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.09);
+  height: 4px;
+  border-radius: 9999px;
+  outline: none;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f7e4a8, #c59b27);
+  border: 1.5px solid #09090d;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.65);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+@keyframes aeTrimArch {
+  0% {
+    stroke-dashoffset: 680;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes aeTrimBotanical {
+  0% {
+    stroke-dashoffset: 260;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes aeBaseline {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes aeMonogramReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(42px) scale(1.09);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes aeGlyphRise {
+  0% {
+    opacity: 0;
+    transform: translateY(110%);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0%);
+    filter: blur(0px);
+  }
+}
+
+@keyframes aeTrackingSettle {
+  0% {
+    letter-spacing: 0.62em;
+    padding-left: 0.62em;
+  }
+  100% {
+    letter-spacing: 0.42em;
+    padding-left: 0.42em;
+  }
+}
+
+@keyframes aeSubtleUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes aeGlowBreathe {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+}
+
+.ae-arch-1 {
+  stroke-dasharray: 680;
+  stroke-dashoffset: 680;
+  animation: aeTrimArch 1.45s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+}
+
+.ae-arch-2 {
+  stroke-dasharray: 680;
+  stroke-dashoffset: 680;
+  animation: aeTrimArch 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.38s forwards;
+}
+
+.ae-arch-3 {
+  stroke-dasharray: 680;
+  stroke-dashoffset: 680;
+  animation: aeTrimArch 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.54s forwards;
+}
+
+.ae-botanical {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: aeTrimBotanical 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.92s forwards;
+}
+
+.ae-botanical-delay {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: aeTrimBotanical 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1.12s forwards;
+}
+
+.ae-baseline {
+  opacity: 0;
+  animation: aeBaseline 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+}
+
+.ae-rule {
+  opacity: 0;
+  animation: aeBaseline 0.95s cubic-bezier(0.16, 1, 0.3, 1) 1.65s forwards;
+}
+
+.ae-monogram {
+  opacity: 0;
+  animation: aeMonogramReveal 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.72s forwards;
+}
+
+.ae-wordmark-track {
+  animation: aeTrackingSettle 1.5s cubic-bezier(0.16, 1, 0.3, 1) 1.1s forwards;
+}
+
+.ae-glyph {
+  display: inline-block;
+  opacity: 0;
+  animation: aeGlyphRise 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ae-sub {
+  opacity: 0;
+  animation: aeSubtleUp 1.0s cubic-bezier(0.16, 1, 0.3, 1) 1.72s forwards;
+}
+
+.ae-meta {
+  opacity: 0;
+  animation: aeSubtleUp 1.0s cubic-bezier(0.16, 1, 0.3, 1) 2.02s forwards;
+}
+
+.ae-ambient-halo {
+  animation: aeGlowBreathe 2.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+}

@@ -1,0 +1,2172 @@
+import React, { useState } from 'react';
+import {
+  Sparkles,
+  Maximize2,
+  Circle,
+  Type,
+  Palette,
+  Box,
+  Users,
+  Plus,
+  Trash2,
+  Copy,
+  ChevronLeft,
+  ChevronRight,
+  ArrowRight,
+  ArrowLeft,
+  Wand2,
+  Check,
+  FileText,
+  ImagePlus,
+} from 'lucide-react';
+import {
+  useEventStore,
+  EVENT_PRESETS,
+  BackdropType,
+  BackCurtainType,
+  ModularPanelKind,
+  PanelFinish,
+  BalloonFinish,
+  BalloonFullness,
+  BalloonLayout,
+  BalloonAttachmentType,
+  SignStyle,
+  SignFont,
+  StageFinish,
+  PropType,
+  PlinthStyle,
+  TableStyle,
+  LayoutPattern,
+  ChairStyle,
+} from '../store/useEventStore';
+import { calculateSeatingMetrics } from '../scene/SeatingLayout3D';
+import { SIGN_FONT_MAP } from '../scene/Signage3D';
+import { analyzeReferencePhotoTo3D } from '../utils/photoTo3D';
+
+const COLOR_SWATCHES = [
+  { name: 'Obsidian', hex: '#141418' },
+  { name: 'Gold', hex: '#d4af37' },
+  { name: 'Champagne', hex: '#f5e1a4' },
+  { name: 'Ivory', hex: '#ffffff' },
+  { name: 'Blush', hex: '#f7b6d2' },
+  { name: 'Rose Gold', hex: '#d89b8d' },
+  { name: 'Lilac', hex: '#c8b6ff' },
+  { name: 'Royal Purple', hex: '#7c3aed' },
+  { name: 'Emerald', hex: '#157347' },
+  { name: 'Sage / Olive', hex: '#4d7c0f' },
+  { name: 'Mustard', hex: '#eab308' },
+  { name: 'Terracotta', hex: '#9a3412' },
+  { name: 'Sky Blue', hex: '#93c5fd' },
+  { name: 'Midnight Navy', hex: '#0f172a' },
+  { name: 'Crimson', hex: '#b91c1c' },
+  { name: 'Silver', hex: '#cbd5e1' },
+];
+
+const CURATED_BALLOON_PALETTES: { name: string; count: number; colors: string[] }[] = [
+  { name: 'Black & Gold', count: 3, colors: ['#141418', '#d4af37', '#f5e1a4', '#ffffff', '#b8860b'] },
+  { name: 'Emerald & White', count: 3, colors: ['#157347', '#4aa96c', '#ffffff', '#d4af37', '#141418'] },
+  { name: 'Pastel Dream', count: 4, colors: ['#f7b6d2', '#c8b6ff', '#fef08a', '#bae6fd', '#ffffff'] },
+  { name: 'Jungle Safari', count: 4, colors: ['#4d7c0f', '#eab308', '#a16207', '#9a3412', '#facc15'] },
+  { name: 'Baby Blue & Gold', count: 3, colors: ['#93c5fd', '#ffffff', '#d4af37', '#dbeafe', '#1e3a8a'] },
+];
+
+const STAGE_CARPET_OPTIONS: { id: StageFinish; label: string; dot: string }[] = [
+  { id: 'red-carpet', label: 'Red Carpet', dot: '#a61c24' },
+  { id: 'grass-carpet', label: 'Grass Turf', dot: '#2d6a2e' },
+  { id: 'white-carpet', label: 'White Carpet', dot: '#f3f1ec' },
+  { id: 'green-carpet', label: 'Emerald Carpet', dot: '#0f5c3a' },
+  { id: 'black-carpet', label: 'Black Carpet', dot: '#16161c' },
+  { id: 'champagne-carpet', label: 'Champagne', dot: '#dfd2ba' },
+  { id: 'checkered-vinyl', label: 'Checkered Vinyl', dot: '#e5e0d5' },
+  { id: 'glossy-black', label: 'Glossy Black', dot: '#0b0b10' },
+  { id: 'glossy-white', label: 'Glossy White', dot: '#ffffff' },
+  { id: 'warm-oak', label: 'Warm Oak', dot: '#7b5537' },
+];
+
+const NEON_COLORS = [
+  { name: 'Warm White', hex: '#fff4d2' },
+  { name: 'Warm Gold', hex: '#ffda79' },
+  { name: 'Hot Pink', hex: '#ff6eb4' },
+  { name: 'Electric Purple', hex: '#c084fc' },
+  { name: 'Ice White', hex: '#f0f9ff' },
+  { name: 'Cyan', hex: '#38bdf8' },
+  { name: 'Emerald', hex: '#34d399' },
+];
+
+const BACKDROP_OPTIONS: { id: BackdropType; label: string; desc: string }[] = [
+  { id: 'none', label: 'No Backdrop', desc: 'Open / custom only' },
+  { id: 'ring', label: 'Circular Ring', desc: '6–10ft halo' },
+  { id: 'double-ring', label: 'Double Ring', desc: 'Concentric gold' },
+  { id: 'chiara-triple', label: 'Triple Arches', desc: '3 curved panels' },
+  { id: 'arch-square-arch', label: 'Arch + Square', desc: 'Square in middle' },
+  { id: 'wave-square', label: 'W-Arch + Square', desc: 'Wave-top combo' },
+  { id: 'ring-shimmer', label: 'Ring + Shimmer', desc: 'Layered glam' },
+  { id: 'sail-arch-combo', label: 'Sail + Arch', desc: 'Modern half-arch' },
+  { id: 'square-frame', label: 'Square Frame', desc: 'Open metal frame' },
+  { id: 'hex-arch', label: 'Hexagon Arch', desc: 'Geometric' },
+  { id: 'shimmer-wall', label: 'Shimmer Wall', desc: 'Full sequin wall' },
+  { id: 'drape-wall', label: 'Pleated Drapes', desc: 'Fabric wall' },
+];
+
+const MODULAR_PANEL_CATALOG: { kind: ModularPanelKind; label: string }[] = [
+  { kind: 'chiara-arch', label: 'Chiara Arch' },
+  { kind: 'square-panel', label: 'Square Panel' },
+  { kind: 'wave-arch', label: 'W-Arch Wave' },
+  { kind: 'half-arch', label: 'Half-Arch Sail' },
+  { kind: 'square-frame', label: 'Metal Frame' },
+  { kind: 'ring', label: 'Metal Ring' },
+  { kind: 'shimmer-panel', label: 'Shimmer Panel' },
+];
+
+const BACK_CURTAIN_OPTIONS: { id: BackCurtainType; label: string; desc: string }[] = [
+  { id: 'none', label: 'No Curtain', desc: 'Open background' },
+  { id: 'pleated-sheer', label: 'Pleated Sheer', desc: 'Airy soft voile' },
+  { id: 'velvet-pleated', label: 'Velvet Drape', desc: 'Rich matte folds' },
+  { id: 'satin-shimmer', label: 'Satin Shimmer', desc: 'Metallic sheen' },
+];
+
+const PROP_CATALOG: { type: PropType; label: string; emoji: string }[] = [
+  { type: 'plinth', label: 'Fluted Plinth', emoji: '🏛️' },
+  { type: 'cake', label: '3-Tier Cake', emoji: '🎂' },
+  { type: 'marquee', label: 'Marquee Number', emoji: '✨' },
+  { type: 'butterfly-wing', label: 'Butterfly Wing', emoji: '🦋' },
+  { type: 'sofa', label: 'Velvet Loveseat', emoji: '🛋️' },
+  { type: 'floral-urn', label: 'Floral Stand', emoji: '💐' },
+  { type: 'champagne-tower', label: 'Champagne Tower', emoji: '🥂' },
+  { type: 'gift-stack', label: 'Gift Boxes', emoji: '🎁' },
+  { type: 'spotlight', label: 'Floor Uplight', emoji: '🔦' },
+];
+
+const BUILDER_STEPS = [
+  { label: 'Stage', title: 'Stage & Carpet', subtitle: 'Set stage dimensions & floor carpet', icon: <Maximize2 className="w-3.5 h-3.5" /> },
+  { label: 'Backdrop', title: 'Backdrop & Curtain', subtitle: 'Choose main structure & back curtain', icon: <Circle className="w-3.5 h-3.5" /> },
+  { label: 'Signage', title: 'Center Signage', subtitle: 'Neon boards, vinyl stickers & fonts', icon: <Type className="w-3.5 h-3.5" /> },
+  { label: 'Balloons', title: 'Balloons & Accents', subtitle: 'Colors, garland shape & 3D stickers', icon: <Palette className="w-3.5 h-3.5" /> },
+  { label: 'Props', title: 'Stage Props', subtitle: 'Plinths, cakes, marquees & florals', icon: <Box className="w-3.5 h-3.5" /> },
+  { label: 'Seating', title: 'Guests & Seating', subtitle: 'Guest capacity & table arrangement', icon: <Users className="w-3.5 h-3.5" /> },
+];
+
+export const StudioSidebar: React.FC = () => {
+  const [collapsed, setCollapsed] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoSummary, setPhotoSummary] = useState<string | null>(null);
+  const [photoColors, setPhotoColors] = useState<string[]>([]);
+  const [analyzingPhoto, setAnalyzingPhoto] = useState(false);
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAnalyzingPhoto(true);
+    try {
+      const previewUrl = URL.createObjectURL(file);
+      setPhotoPreview(previewUrl);
+      const result = await analyzeReferencePhotoTo3D(file);
+      useEventStore.setState((s) => ({
+        ...s,
+        ...result.patch,
+        selectedPropId: null,
+        selectedPanelId: null,
+      }));
+      setPhotoColors(result.extractedColors);
+      setPhotoSummary(result.detectedSummary);
+    } finally {
+      setAnalyzingPhoto(false);
+      e.target.value = '';
+    }
+  };
+
+  const studioMode = useEventStore((s) => s.studioMode);
+  const setStudioMode = useEventStore((s) => s.setStudioMode);
+  const builderStep = useEventStore((s) => s.builderStep);
+  const setBuilderStep = useEventStore((s) => s.setBuilderStep);
+  const setShowSummaryModal = useEventStore((s) => s.setShowSummaryModal);
+  const eventTitle = useEventStore((s) => s.eventTitle);
+
+  // Stage
+  const stageWidth = useEventStore((s) => s.stageWidth);
+  const stageDepth = useEventStore((s) => s.stageDepth);
+  const stageHeight = useEventStore((s) => s.stageHeight);
+  const stageFinish = useEventStore((s) => s.stageFinish);
+  const stageLedEdge = useEventStore((s) => s.stageLedEdge);
+  const stageLedColor = useEventStore((s) => s.stageLedColor);
+  const setStage = useEventStore((s) => s.setStage);
+
+  // Backdrop & Curtain
+  const backdropType = useEventStore((s) => s.backdropType);
+  const backdropSizeFt = useEventStore((s) => s.backdropSizeFt);
+  const backdropFrameColor = useEventStore((s) => s.backdropFrameColor);
+  const backdropPanelColor = useEventStore((s) => s.backdropPanelColor);
+  const backdropAccentColor = useEventStore((s) => s.backdropAccentColor);
+  const backdropInnerFill = useEventStore((s) => s.backdropInnerFill);
+  const ringDrapeEnabled = useEventStore((s) => s.ringDrapeEnabled);
+  const ringDrapeStyle = useEventStore((s) => s.ringDrapeStyle);
+  const ringDrapeColor = useEventStore((s) => s.ringDrapeColor);
+  const fairyLightsEnabled = useEventStore((s) => s.fairyLightsEnabled);
+  const backCurtainType = useEventStore((s) => s.backCurtainType);
+  const backCurtainColor = useEventStore((s) => s.backCurtainColor);
+  const backCurtainHeight = useEventStore((s) => s.backCurtainHeight);
+  const customPanels = useEventStore((s) => s.customPanels);
+  const selectedPanelId = useEventStore((s) => s.selectedPanelId);
+  const selectPanel = useEventStore((s) => s.selectPanel);
+  const updateCustomPanel = useEventStore((s) => s.updateCustomPanel);
+  const removeCustomPanel = useEventStore((s) => s.removeCustomPanel);
+  const duplicateCustomPanel = useEventStore((s) => s.duplicateCustomPanel);
+  const setBackdropSequenceCount = useEventStore((s) => s.setBackdropSequenceCount);
+  const setBackdropSequencePreset = useEventStore((s) => s.setBackdropSequencePreset);
+  const changeCustomPanelKind = useEventStore((s) => s.changeCustomPanelKind);
+  const setBackdrop = useEventStore((s) => s.setBackdrop);
+
+  // Signage
+  const neonEnabled = useEventStore((s) => s.neonEnabled);
+  const signStyle = useEventStore((s) => s.signStyle);
+  const signFont = useEventStore((s) => s.signFont);
+  const neonText = useEventStore((s) => s.neonText);
+  const signSubtext = useEventStore((s) => s.signSubtext);
+  const neonColor = useEventStore((s) => s.neonColor);
+  const neonScale = useEventStore((s) => s.neonScale);
+  const neonOffsetX = useEventStore((s) => s.neonOffsetX);
+  const neonHeightOffset = useEventStore((s) => s.neonHeightOffset);
+  const setNeon = useEventStore((s) => s.setNeon);
+
+  // Balloons
+  const balloonsEnabled = useEventStore((s) => s.balloonsEnabled);
+  const balloonColorCount = useEventStore((s) => s.balloonColorCount);
+  const balloonColors = useEventStore((s) => s.balloonColors);
+  const balloonFullness = useEventStore((s) => s.balloonFullness);
+  const balloonFinish = useEventStore((s) => s.balloonFinish);
+  const balloonLayout = useEventStore((s) => s.balloonLayout);
+  const balloonAttachments = useEventStore((s) => s.balloonAttachments);
+  const attachmentColor = useEventStore((s) => s.attachmentColor);
+  const setBalloons = useEventStore((s) => s.setBalloons);
+  const toggleBalloonAttachment = useEventStore((s) => s.toggleBalloonAttachment);
+  const setBalloonColorAt = useEventStore((s) => s.setBalloonColorAt);
+
+  // Props
+  const props = useEventStore((s) => s.props);
+  const selectedPropId = useEventStore((s) => s.selectedPropId);
+  const selectProp = useEventStore((s) => s.selectProp);
+  const addProp = useEventStore((s) => s.addProp);
+  const updateProp = useEventStore((s) => s.updateProp);
+  const removeProp = useEventStore((s) => s.removeProp);
+  const duplicateProp = useEventStore((s) => s.duplicateProp);
+
+  // Seating
+  const seatingEnabled = useEventStore((s) => s.seatingEnabled);
+  const seatingGapFt = useEventStore((s) => s.seatingGapFt);
+  const guestCount = useEventStore((s) => s.guestCount);
+  const tableStyle = useEventStore((s) => s.tableStyle);
+  const layoutPattern = useEventStore((s) => s.layoutPattern);
+  const linenColor = useEventStore((s) => s.linenColor);
+  const chairStyle = useEventStore((s) => s.chairStyle);
+  const centerpieces = useEventStore((s) => s.centerpieces);
+  const setSeating = useEventStore((s) => s.setSeating);
+
+  const applyPreset = useEventStore((s) => s.applyPreset);
+  const startFromScratch = useEventStore((s) => s.startFromScratch);
+
+  const selectedProp = props.find((p) => p.id === selectedPropId) || null;
+  const selectedPanel = customPanels.find((p) => p.id === selectedPanelId) || null;
+  const isThreeColorBackdrop =
+    backdropType === 'chiara-triple' ||
+    backdropType === 'arch-square-arch' ||
+    backdropType === 'wave-square' ||
+    backdropType === 'sail-arch-combo';
+  const seatingMetrics = calculateSeatingMetrics(guestCount, tableStyle);
+  const currentStep = BUILDER_STEPS[builderStep];
+
+  return (
+    <aside
+      className={`fixed top-20 left-4 z-20 transition-all duration-300 flex items-start ${
+        collapsed
+          ? 'w-auto pointer-events-none'
+          : 'bottom-16 lg:bottom-4 w-[372px] max-w-[calc(100vw-2rem)]'
+      }`}
+    >
+      {collapsed ? (
+        <button
+          onClick={() => setCollapsed(false)}
+          className="pointer-events-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#0c0c12]/90 backdrop-blur-xl border border-[#d4af37]/40 text-[#f4df9e] hover:bg-[#d4af37]/15 shadow-2xl cursor-pointer text-xs font-medium"
+          title="Open Event Designer"
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Design Studio</span>
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      ) : (
+        <div className="w-full h-full flex flex-col rounded-2xl bg-[#0c0c12]/90 backdrop-blur-2xl border border-[#d4af37]/25 shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden">
+          {/* ====================================================================
+              MODE A: CLEAN HOME VIEW (Signature Themes + Build From Scratch)
+             ==================================================================== */}
+          {studioMode === 'home' ? (
+            <>
+              <div className="flex items-center justify-between px-5 py-4 border-b border-white/8">
+                <div>
+                  <h2 className="font-editorial text-xl text-[#f7e9c4] tracking-wide leading-none">
+                    Design Your Event
+                  </h2>
+                  <p className="text-[11px] text-white/50 mt-1">
+                    Pick a signature look or build from scratch
+                  </p>
+                </div>
+                <button
+                  onClick={() => setCollapsed(true)}
+                  className="p-1.5 rounded-lg text-white/45 hover:text-white hover:bg-white/8 transition cursor-pointer"
+                  title="Hide Panel"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4 space-y-5">
+                {/* Primary CTA: Build From Scratch (Start at 0) */}
+                <button
+                  onClick={startFromScratch}
+                  className="w-full group p-4 rounded-2xl bg-gradient-to-br from-[#d4af37]/22 via-[#d4af37]/10 to-transparent border border-[#d4af37]/45 hover:border-[#f4df9e] text-left transition cursor-pointer shadow-[0_8px_28px_rgba(212,175,55,0.12)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-[#d4af37] text-[#09090d] flex items-center justify-center shrink-0">
+                        <Wand2 className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="text-sm font-semibold text-[#f8ecc8]">
+                          Build From Scratch
+                        </div>
+                        <div className="text-[11px] text-white/60">
+                          Start from 0 — stage size to seating, step by step
+                        </div>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#f4df9e] transition-transform group-hover:translate-x-1 shrink-0" />
+                  </div>
+                </button>
+
+                {/* 100% Free On-Device Reference Photo -> 3D Matcher */}
+                <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/12 hover:border-[#d4af37]/45 transition space-y-2.5">
+                  <label className="flex items-center justify-between gap-2.5 cursor-pointer">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-white/8 border border-white/12 text-[#f4df9e] flex items-center justify-center shrink-0">
+                        <ImagePlus className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-[#f5efe6]">
+                          {analyzingPhoto ? 'Matching Photo in 3D…' : 'Match From Reference Photo'}
+                        </div>
+                        <div className="text-[10.5px] text-white/50">
+                          100% Free · Auto-extracts colors, floor & mood
+                        </div>
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-lg bg-[#d4af37]/15 border border-[#d4af37]/40 text-[10px] font-semibold text-[#f4df9e] shrink-0">
+                      Upload
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoUpload}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {photoPreview && (
+                    <div className="space-y-2.5 pt-2 border-t border-white/8">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={photoPreview}
+                          alt="Reference preview"
+                          className="w-12 h-12 rounded-lg object-cover border border-white/15 shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[10.5px] text-[#f4df9e] font-medium truncate">
+                            {photoSummary}
+                          </div>
+                          <div className="flex items-center gap-1.5 mt-1.5">
+                            {photoColors.map((hex, i) => (
+                              <span
+                                key={i}
+                                className="w-3.5 h-3.5 rounded-full border border-white/30"
+                                style={{ backgroundColor: hex }}
+                              />
+                            ))}
+                            <button
+                              onClick={() => {
+                                setBuilderStep(1);
+                                setStudioMode('builder');
+                              }}
+                              className="ml-auto text-[10px] font-semibold text-[#f4df9e] hover:underline cursor-pointer"
+                            >
+                              Fine-tune →
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      {/* 1-tap Backdrop Shape Override (keeps extracted colors, carpet & lighting!) */}
+                      <div className="flex flex-wrap gap-1">
+                        {(
+                          [
+                            ['Ring', () => setBackdrop({ backdropType: 'ring' })],
+                            ['Triple Arch', () => setBackdrop({ backdropType: 'chiara-triple' })],
+                            ['Arch·Sq·Arch', () => setBackdropSequencePreset(['chiara-arch', 'square-panel', 'chiara-arch'])],
+                            ['Arch·Arch·Sq', () => setBackdropSequencePreset(['wave-arch', 'chiara-arch', 'square-panel'])],
+                            ['Ring+Shimmer', () => setBackdrop({ backdropType: 'ring-shimmer' })],
+                          ] as [string, () => void][]
+                        ).map(([lbl, action]) => (
+                          <button
+                            key={lbl}
+                            onClick={() => {
+                              if (lbl === 'Ring' || lbl === 'Triple Arch' || lbl === 'Ring+Shimmer') {
+                                useEventStore.setState({ customPanels: [] });
+                              }
+                              action();
+                            }}
+                            className="px-2 py-0.5 rounded-md bg-black/35 hover:bg-[#d4af37]/20 border border-white/10 text-[9.5px] text-white/75 cursor-pointer"
+                          >
+                            {lbl}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Signature Themes Gallery */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between px-0.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/50">
+                      Or Start With a Signature Theme
+                    </span>
+                    <span className="text-[10px] text-[#d4af37]/80">{EVENT_PRESETS.length} curated</span>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {EVENT_PRESETS.map((preset) => {
+                      const isActive = eventTitle === preset.name;
+                      const previewColors = (preset.patch.balloonColors || []).slice(
+                        0,
+                        preset.patch.balloonColorCount || 3
+                      );
+                      return (
+                        <div
+                          key={preset.id}
+                          onClick={() => applyPreset(preset.id)}
+                          className={`p-3.5 rounded-xl border transition cursor-pointer ${
+                            isActive
+                              ? 'bg-[#d4af37]/12 border-[#d4af37]/55'
+                              : 'bg-white/[0.025] border-white/10 hover:bg-white/[0.06] hover:border-white/20'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-semibold text-[#f5efe6]">
+                                  {preset.name}
+                                </span>
+                                {isActive && <Check className="w-3.5 h-3.5 text-[#f4df9e]" />}
+                              </div>
+                              <p className="text-[11px] text-white/50 mt-0.5 leading-snug">
+                                {preset.tagline}
+                              </p>
+                            </div>
+                            <span
+                              className="text-[9.5px] px-2 py-0.5 rounded-full font-medium shrink-0"
+                              style={{
+                                backgroundColor: `${preset.accent}20`,
+                                color: preset.accent,
+                                border: `1px solid ${preset.accent}40`,
+                              }}
+                            >
+                              {preset.category}
+                            </span>
+                          </div>
+
+                          <div className="mt-3 flex items-center justify-between">
+                            <div className="flex items-center gap-1.5">
+                              {previewColors.map((hex, i) => (
+                                <span
+                                  key={i}
+                                  className="w-3.5 h-3.5 rounded-full border border-white/25"
+                                  style={{ backgroundColor: hex }}
+                                />
+                              ))}
+                            </div>
+                            {isActive && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setBuilderStep(0);
+                                  setStudioMode('builder');
+                                }}
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#f4df9e] hover:underline cursor-pointer"
+                              >
+                                <span>Customize This</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Clean Footer CTA */}
+              <div className="p-3.5 border-t border-white/8 bg-black/30">
+                <button
+                  onClick={() => {
+                    setBuilderStep(0);
+                    setStudioMode('builder');
+                  }}
+                  className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#c89d2a] via-[#e9cc78] to-[#c89d2a] text-[#09090d] font-semibold text-xs tracking-wide flex items-center justify-center gap-2 hover:brightness-110 transition cursor-pointer"
+                >
+                  <span>Customize Current Setup</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </>
+          ) : (
+            /* ====================================================================
+               MODE B: GUIDED 6-STEP BUILDER (Progressive Disclosure & Clean Flow)
+               ==================================================================== */
+            <>
+              {/* Top Step Header */}
+              <div className="px-4 py-3 border-b border-white/8 flex items-center justify-between gap-2">
+                <button
+                  onClick={() => setStudioMode('home')}
+                  className="inline-flex items-center gap-1.5 text-[11px] text-white/60 hover:text-[#f4df9e] transition cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Themes</span>
+                </button>
+                <div className="text-center">
+                  <div className="text-[10px] uppercase tracking-[0.2em] text-[#d4af37] font-semibold">
+                    Step {builderStep + 1} of {BUILDER_STEPS.length}
+                  </div>
+                  <div className="text-xs font-semibold text-[#f5efe6]">{currentStep.title}</div>
+                </div>
+                <button
+                  onClick={() => setCollapsed(true)}
+                  className="p-1.5 rounded-lg text-white/45 hover:text-white hover:bg-white/8 transition cursor-pointer"
+                  title="Collapse Panel"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Clean 6-Step Interactive Stepper Bar */}
+              <div className="grid grid-cols-6 gap-1 px-3 py-2 border-b border-white/8 bg-black/25">
+                {BUILDER_STEPS.map((st, idx) => {
+                  const active = builderStep === idx;
+                  const done = idx < builderStep;
+                  return (
+                    <button
+                      key={st.label}
+                      onClick={() => setBuilderStep(idx)}
+                      title={st.title}
+                      className={`flex flex-col items-center gap-1 py-1.5 rounded-lg text-[9.5px] font-medium transition cursor-pointer ${
+                        active
+                          ? 'bg-[#d4af37]/20 text-[#f7e7b4] border border-[#d4af37]/50'
+                          : done
+                          ? 'text-[#d4af37]/80 hover:bg-white/5 border border-transparent'
+                          : 'text-white/45 hover:text-white/80 hover:bg-white/5 border border-transparent'
+                      }`}
+                    >
+                      {st.icon}
+                      <span className="truncate max-w-full">{st.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Step Content Area */}
+              <div className="flex-1 overflow-y-auto p-4 space-y-5 text-xs">
+                {/* ==================== STEP 1: STAGE & CARPET ==================== */}
+                {builderStep === 0 && (
+                  <div className="space-y-5">
+                    {/* Quick Stage Size Presets (Hick's Law) */}
+                    <div>
+                      <span className="block text-white/80 font-medium mb-2">Stage Size Preset</span>
+                      <div className="grid grid-cols-3 gap-2">
+                        {[
+                          { label: 'Compact', sub: '12 × 8 ft', w: 12, d: 8, h: 1.0 },
+                          { label: 'Standard', sub: '16 × 10 ft', w: 16, d: 10, h: 1.25 },
+                          { label: 'Grand', sub: '22 × 12 ft', w: 22, d: 12, h: 1.5 },
+                        ].map((sz) => {
+                          const active = stageWidth === sz.w && stageDepth === sz.d;
+                          return (
+                            <button
+                              key={sz.label}
+                              onClick={() =>
+                                setStage({ stageWidth: sz.w, stageDepth: sz.d, stageHeight: sz.h })
+                              }
+                              className={`p-2.5 rounded-xl border text-center transition cursor-pointer ${
+                                active
+                                  ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                  : 'bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/[0.07]'
+                              }`}
+                            >
+                              <div className="font-semibold text-[11px]">{sz.label}</div>
+                              <div className="text-[10px] text-white/50 mt-0.5">{sz.sub}</div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Fine-tune Dimensions */}
+                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-3.5">
+                      <div>
+                        <div className="flex justify-between mb-1">
+                          <span className="text-white/75">Width</span>
+                          <span className="text-[#f4df9e] font-semibold">{stageWidth} ft</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={8}
+                          max={32}
+                          step={1}
+                          value={stageWidth}
+                          onChange={(e) => setStage({ stageWidth: Number(e.target.value) })}
+                          className="w-full"
+                        />
+                      </div>
+                      <div>
+                        <div className="flex justify-between mb-1">
+                          <span className="text-white/75">Depth</span>
+                          <span className="text-[#f4df9e] font-semibold">{stageDepth} ft</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={6}
+                          max={20}
+                          step={1}
+                          value={stageDepth}
+                          onChange={(e) => setStage({ stageDepth: Number(e.target.value) })}
+                          className="w-full"
+                        />
+                      </div>
+                      <div>
+                        <div className="flex justify-between mb-1">
+                          <span className="text-white/75">Height</span>
+                          <span className="text-[#f4df9e] font-semibold">{stageHeight.toFixed(1)} ft</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={0.5}
+                          max={3.0}
+                          step={0.25}
+                          value={stageHeight}
+                          onChange={(e) => setStage({ stageHeight: Number(e.target.value) })}
+                          className="w-full"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Stage Floor Carpet */}
+                    <div>
+                      <span className="block text-white/80 font-medium mb-2">Stage Floor Carpet</span>
+                      <div className="grid grid-cols-2 gap-2">
+                        {STAGE_CARPET_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            onClick={() => setStage({ stageFinish: opt.id })}
+                            className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-left text-[11px] border transition cursor-pointer ${
+                              stageFinish === opt.id
+                                ? 'bg-[#d4af37]/20 border-[#d4af37]/65 text-[#f7e7b4]'
+                                : 'bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/[0.07]'
+                            }`}
+                          >
+                            <span
+                              className="w-4 h-4 rounded-full border border-white/30 shrink-0"
+                              style={{ backgroundColor: opt.dot }}
+                            />
+                            <span className="truncate">{opt.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* LED Edge Glow */}
+                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-white/80 font-medium">Stage LED Edge Glow</span>
+                        <button
+                          onClick={() => setStage({ stageLedEdge: !stageLedEdge })}
+                          className={`px-3 py-1 rounded-full text-[10px] font-semibold uppercase cursor-pointer ${
+                            stageLedEdge ? 'bg-[#d4af37] text-[#08080c]' : 'bg-white/10 text-white/50'
+                          }`}
+                        >
+                          {stageLedEdge ? 'ON' : 'OFF'}
+                        </button>
+                      </div>
+                      {stageLedEdge && (
+                        <div className="flex flex-wrap gap-2">
+                          {NEON_COLORS.map((c) => (
+                            <button
+                              key={c.hex}
+                              onClick={() => setStage({ stageLedColor: c.hex })}
+                              title={c.name}
+                              className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
+                                stageLedColor === c.hex ? 'border-white scale-115' : 'border-white/20'
+                              }`}
+                              style={{ backgroundColor: c.hex }}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* ==================== STEP 2: BACKDROP & CURTAIN ==================== */}
+                {builderStep === 1 && (
+                  <div className="space-y-5">
+                    <div>
+                      <span className="block text-white/80 font-medium mb-2">Main Backdrop Design</span>
+                      <div className="grid grid-cols-2 gap-2">
+                        {BACKDROP_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            onClick={() => setBackdrop({ backdropType: opt.id })}
+                            className={`p-2.5 rounded-xl text-left border transition cursor-pointer ${
+                              backdropType === opt.id
+                                ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                : 'bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/[0.07]'
+                            }`}
+                          >
+                            <div className="font-semibold text-[11px]">{opt.label}</div>
+                            <div className="text-[10px] text-white/45 mt-0.5">{opt.desc}</div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {backdropType !== 'none' && (
+                      <>
+                        <div>
+                          <span className="block text-white/75 font-medium mb-2">Backdrop Size</span>
+                          <div className="grid grid-cols-4 gap-2">
+                            {[6, 7, 8, 10].map((ft) => (
+                              <button
+                                key={ft}
+                                onClick={() => setBackdrop({ backdropSizeFt: ft })}
+                                className={`py-2 rounded-xl font-semibold text-xs border transition cursor-pointer ${
+                                  backdropSizeFt === ft
+                                    ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e]'
+                                    : 'bg-white/[0.03] text-white/75 border-white/10 hover:bg-white/[0.08]'
+                                }`}
+                              >
+                                {ft} ft
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Colors for active backdrop */}
+                        <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+                          <div className="space-y-1.5">
+                            <span className="block text-[11px] text-white/75 font-medium">
+                              {isThreeColorBackdrop ? 'Left Panel Color' : 'Frame Color'}
+                            </span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {COLOR_SWATCHES.slice(0, 12).map((sw) => (
+                                <button
+                                  key={sw.hex}
+                                  onClick={() => setBackdrop({ backdropFrameColor: sw.hex })}
+                                  className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                                    backdropFrameColor === sw.hex ? 'border-white scale-115' : 'border-white/20'
+                                  }`}
+                                  style={{ backgroundColor: sw.hex }}
+                                />
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[11px] text-white/75 font-medium">
+                                {isThreeColorBackdrop ? 'Center Panel Color' : 'Panel / Sequin Color'}
+                              </span>
+                              {(backdropType === 'ring' ||
+                                backdropType === 'double-ring' ||
+                                backdropType === 'square-frame') && (
+                                <button
+                                  onClick={() => setBackdrop({ backdropInnerFill: !backdropInnerFill })}
+                                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer ${
+                                    backdropInnerFill ? 'bg-[#d4af37] text-[#08080c]' : 'bg-white/10 text-white/55'
+                                  }`}
+                                >
+                                  {backdropInnerFill ? 'Filled' : 'Open'}
+                                </button>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {COLOR_SWATCHES.slice(0, 14).map((sw) => (
+                                <button
+                                  key={sw.hex}
+                                  onClick={() => setBackdrop({ backdropPanelColor: sw.hex })}
+                                  className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                                    backdropPanelColor === sw.hex ? 'border-white scale-115' : 'border-white/20'
+                                  }`}
+                                  style={{ backgroundColor: sw.hex }}
+                                />
+                              ))}
+                            </div>
+                          </div>
+
+                          {isThreeColorBackdrop && (
+                            <div className="space-y-1.5">
+                              <span className="block text-[11px] text-white/75 font-medium">
+                                Right Panel Color
+                              </span>
+                              <div className="flex flex-wrap gap-1.5">
+                                {COLOR_SWATCHES.slice(0, 12).map((sw) => (
+                                  <button
+                                    key={sw.hex}
+                                    onClick={() => setBackdrop({ backdropAccentColor: sw.hex })}
+                                    className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                                      backdropAccentColor === sw.hex
+                                        ? 'border-white scale-115'
+                                        : 'border-white/20'
+                                    }`}
+                                    style={{ backgroundColor: sw.hex }}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Ring Fabric Drape */}
+                        {(backdropType === 'ring' || backdropType === 'double-ring') && (
+                          <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-white/80 font-medium">Side Fabric Drape on Ring</span>
+                              <button
+                                onClick={() => setBackdrop({ ringDrapeEnabled: !ringDrapeEnabled })}
+                                className={`px-3 py-1 rounded-full text-[10px] font-semibold uppercase cursor-pointer ${
+                                  ringDrapeEnabled ? 'bg-[#d4af37] text-[#08080c]' : 'bg-white/10 text-white/50'
+                                }`}
+                              >
+                                {ringDrapeEnabled ? 'ON' : 'OFF'}
+                              </button>
+                            </div>
+                            {ringDrapeEnabled && (
+                              <div className="space-y-2.5">
+                                <div className="grid grid-cols-2 gap-1.5">
+                                  <button
+                                    onClick={() => setBackdrop({ ringDrapeStyle: 'flowing' })}
+                                    className={`py-1.5 px-2 rounded-lg text-[10.5px] font-medium border cursor-pointer ${
+                                      ringDrapeStyle === 'flowing'
+                                        ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                        : 'bg-black/25 border-white/10 text-white/70'
+                                    }`}
+                                  >
+                                    Free Flowing
+                                  </button>
+                                  <button
+                                    onClick={() => setBackdrop({ ringDrapeStyle: 'clipped' })}
+                                    className={`py-1.5 px-2 rounded-lg text-[10.5px] font-medium border cursor-pointer ${
+                                      ringDrapeStyle === 'clipped'
+                                        ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                        : 'bg-black/25 border-white/10 text-white/70'
+                                    }`}
+                                  >
+                                    Clipped to Side
+                                  </button>
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {['#0c5c39', '#ffffff', '#f5b8d4', '#141418', '#991b1b', '#d4af37', '#1e3a8a'].map(
+                                    (hex) => (
+                                      <button
+                                        key={hex}
+                                        onClick={() => setBackdrop({ ringDrapeColor: hex })}
+                                        className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                                          ringDrapeColor === hex ? 'border-white scale-115' : 'border-white/25'
+                                        }`}
+                                        style={{ backgroundColor: hex }}
+                                      />
+                                    )
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {/* Ordered Multi-Piece Backdrop Builder (1–5 pieces in left-to-right order!) */}
+                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-[#d4af37]/35 space-y-3">
+                      <div>
+                        <span className="block text-[#f4df9e] font-semibold">
+                          Custom Ordered Backdrop (1–5 Pieces)
+                        </span>
+                        <span className="text-[10px] text-white/50">
+                          Pick how many pieces & choose each slot in order (e.g. Arch · Ring · Arch)
+                        </span>
+                      </div>
+
+                      {/* How Many Pieces (1 to 5) */}
+                      <div>
+                        <span className="block text-[10px] text-white/60 mb-1.5">
+                          How Many Backdrop Pieces?
+                        </span>
+                        <div className="grid grid-cols-5 gap-1.5">
+                          {[1, 2, 3, 4, 5].map((n) => {
+                            const active = backdropType === 'none' && customPanels.length === n;
+                            return (
+                              <button
+                                key={n}
+                                onClick={() => setBackdropSequenceCount(n)}
+                                className={`py-1.5 rounded-lg font-semibold text-xs border transition cursor-pointer ${
+                                  active
+                                    ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e]'
+                                    : 'bg-black/30 text-white/75 border-white/12 hover:bg-white/10'
+                                }`}
+                              >
+                                {n}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Quick Sequence Combos */}
+                      <div className="flex flex-wrap gap-1.5">
+                        {(
+                          [
+                            ['Arch · Square · Arch', ['chiara-arch', 'square-panel', 'chiara-arch']],
+                            ['Arch · Ring · Arch', ['chiara-arch', 'ring', 'chiara-arch']],
+                            ['Wave · Arch · Square', ['wave-arch', 'chiara-arch', 'square-panel']],
+                            ['Arch · Shimmer · Arch', ['chiara-arch', 'shimmer-panel', 'chiara-arch']],
+                          ] as [string, ModularPanelKind[]][]
+                        ).map(([lbl, seq]) => (
+                          <button
+                            key={lbl}
+                            onClick={() => setBackdropSequencePreset(seq)}
+                            className="px-2 py-1 rounded-lg bg-black/35 hover:bg-[#d4af37]/20 border border-white/12 hover:border-[#d4af37]/50 text-[10px] text-white/80 cursor-pointer transition"
+                          >
+                            {lbl}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Ordered Slots (Left -> Right) */}
+                      {customPanels.length > 0 && (
+                        <div className="space-y-1.5">
+                          <span className="block text-[10px] text-white/55">
+                            Left → Right Order (tap a piece to resize or recolor)
+                          </span>
+                          {customPanels.map((cp, idx) => {
+                            const isSel = selectedPanelId === cp.id;
+                            return (
+                              <div
+                                key={cp.id}
+                                onClick={() => selectPanel(cp.id)}
+                                className={`p-2 rounded-xl border transition cursor-pointer space-y-2 ${
+                                  isSel
+                                    ? 'bg-[#d4af37]/15 border-[#d4af37]/55'
+                                    : 'bg-black/25 border-white/10 hover:bg-white/[0.05]'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <span className="text-[10px] font-bold text-[#d4af37] w-4">
+                                      #{idx + 1}
+                                    </span>
+                                    <span
+                                      className="w-3 h-3 rounded-full border border-white/30 shrink-0"
+                                      style={{ backgroundColor: cp.color }}
+                                    />
+                                    <select
+                                      value={cp.kind}
+                                      onClick={(e) => e.stopPropagation()}
+                                      onChange={(e) =>
+                                        changeCustomPanelKind(
+                                          cp.id,
+                                          e.target.value as ModularPanelKind
+                                        )
+                                      }
+                                      className="bg-black/60 border border-white/15 rounded-md px-1.5 py-0.5 text-[11px] text-[#f5efe6] outline-none focus:border-[#d4af37] cursor-pointer"
+                                    >
+                                      {MODULAR_PANEL_CATALOG.map((opt) => (
+                                        <option key={opt.kind} value={opt.kind}>
+                                          {opt.label}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <span className="text-[10px] text-white/50">
+                                      {cp.kind === 'ring'
+                                        ? `${cp.height.toFixed(0)}ft`
+                                        : `${cp.width.toFixed(1)}×${cp.height.toFixed(1)}ft`}
+                                    </span>
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        removeCustomPanel(cp.id);
+                                      }}
+                                      className="p-1 text-white/35 hover:text-red-400 cursor-pointer"
+                                    >
+                                      <Trash2 className="w-3 h-3" />
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {/* Contextual Selected Piece Inspector */}
+                      {selectedPanel && (
+                        <div className="p-3 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/40 space-y-2.5">
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold text-[#f7e7b4] text-[11px]">
+                              Edit: {selectedPanel.label}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                onClick={() => duplicateCustomPanel(selectedPanel.id)}
+                                title="Duplicate Piece"
+                                className="p-1 rounded-md bg-black/35 text-white/75 hover:text-[#f4df9e] cursor-pointer"
+                              >
+                                <Copy className="w-3 h-3" />
+                              </button>
+                              <button
+                                onClick={() => removeCustomPanel(selectedPanel.id)}
+                                title="Remove Piece"
+                                className="p-1 rounded-md bg-red-500/20 text-red-300 hover:bg-red-500/35 cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2.5">
+                            {selectedPanel.kind !== 'ring' && (
+                              <div>
+                                <div className="flex justify-between text-[10px] text-white/65 mb-0.5">
+                                  <span>Width</span>
+                                  <span>{selectedPanel.width.toFixed(1)} ft</span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={2}
+                                  max={9}
+                                  step={0.2}
+                                  value={selectedPanel.width}
+                                  onChange={(e) =>
+                                    updateCustomPanel(selectedPanel.id, {
+                                      width: Number(e.target.value),
+                                    })
+                                  }
+                                  className="w-full"
+                                />
+                              </div>
+                            )}
+                            <div>
+                              <div className="flex justify-between text-[10px] text-white/65 mb-0.5">
+                                <span>{selectedPanel.kind === 'ring' ? 'Ring Size' : 'Height'}</span>
+                                <span>{selectedPanel.height.toFixed(1)} ft</span>
+                              </div>
+                              <input
+                                type="range"
+                                min={4}
+                                max={10}
+                                step={0.2}
+                                value={selectedPanel.height}
+                                onChange={(e) =>
+                                  updateCustomPanel(selectedPanel.id, {
+                                    height: Number(e.target.value),
+                                  })
+                                }
+                                className="w-full"
+                              />
+                            </div>
+                            <div>
+                              <div className="flex justify-between text-[10px] text-white/65 mb-0.5">
+                                <span>Fine X</span>
+                                <span>{selectedPanel.x.toFixed(1)} ft</span>
+                              </div>
+                              <input
+                                type="range"
+                                min={-stageWidth / 2 + 1}
+                                max={stageWidth / 2 - 1}
+                                step={0.2}
+                                value={selectedPanel.x}
+                                onChange={(e) =>
+                                  updateCustomPanel(selectedPanel.id, {
+                                    x: Number(e.target.value),
+                                  })
+                                }
+                                className="w-full"
+                              />
+                            </div>
+                            <div>
+                              <div className="flex justify-between text-[10px] text-white/65 mb-0.5">
+                                <span>Front / Back</span>
+                                <span>{selectedPanel.z.toFixed(2)} ft</span>
+                              </div>
+                              <input
+                                type="range"
+                                min={-0.6}
+                                max={0.6}
+                                step={0.05}
+                                value={selectedPanel.z}
+                                onChange={(e) =>
+                                  updateCustomPanel(selectedPanel.id, {
+                                    z: Number(e.target.value),
+                                  })
+                                }
+                                className="w-full"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-1">
+                            {(
+                              [
+                                ['matte', 'Smooth'],
+                                ['fluted', 'Fluted'],
+                                ['metallic', 'Metallic'],
+                              ] as [PanelFinish, string][]
+                            ).map(([fn, lbl]) => (
+                              <button
+                                key={fn}
+                                onClick={() => updateCustomPanel(selectedPanel.id, { finish: fn })}
+                                className={`py-1 rounded-lg text-[10px] border cursor-pointer ${
+                                  selectedPanel.finish === fn
+                                    ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e] font-semibold'
+                                    : 'bg-black/35 text-white/70 border-white/10'
+                                }`}
+                              >
+                                {lbl}
+                              </button>
+                            ))}
+                          </div>
+
+                          <div className="flex flex-wrap gap-1.5">
+                            {COLOR_SWATCHES.slice(0, 12).map((sw) => (
+                              <button
+                                key={sw.hex}
+                                onClick={() => updateCustomPanel(selectedPanel.id, { color: sw.hex })}
+                                className={`w-5 h-5 rounded-full border cursor-pointer ${
+                                  selectedPanel.color === sw.hex
+                                    ? 'border-white scale-115'
+                                    : 'border-white/20'
+                                }`}
+                                style={{ backgroundColor: sw.hex }}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Stage Back Curtain */}
+                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-[#d4af37]/25 space-y-3">
+                      <span className="block text-[#f4df9e] font-semibold">Stage Back Curtain</span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {BACK_CURTAIN_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            onClick={() => setBackdrop({ backCurtainType: opt.id })}
+                            className={`p-2 rounded-xl text-left border transition cursor-pointer ${
+                              backCurtainType === opt.id
+                                ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                : 'bg-black/25 border-white/10 text-white/75 hover:bg-white/[0.06]'
+                            }`}
+                          >
+                            <div className="font-semibold text-[11px]">{opt.label}</div>
+                            <div className="text-[9.5px] text-white/45">{opt.desc}</div>
+                          </button>
+                        ))}
+                      </div>
+
+                      {backCurtainType !== 'none' && (
+                        <>
+                          <div className="flex flex-wrap gap-1.5">
+                            {COLOR_SWATCHES.slice(0, 14).map((sw) => (
+                              <button
+                                key={sw.hex}
+                                onClick={() => setBackdrop({ backCurtainColor: sw.hex })}
+                                className={`w-5 h-5 rounded-full border cursor-pointer ${
+                                  backCurtainColor === sw.hex
+                                    ? 'border-white scale-115 ring-1 ring-[#d4af37]'
+                                    : 'border-white/20'
+                                }`}
+                                style={{ backgroundColor: sw.hex }}
+                              />
+                            ))}
+                          </div>
+                          <div className="flex items-center justify-between pt-2 border-t border-white/8">
+                            <span className="text-white/80 font-medium text-[11px]">LED Hang Lights</span>
+                            <button
+                              onClick={() => setBackdrop({ fairyLightsEnabled: !fairyLightsEnabled })}
+                              className={`px-3 py-1 rounded-full text-[10px] font-semibold uppercase cursor-pointer ${
+                                fairyLightsEnabled ? 'bg-[#d4af37] text-[#08080c]' : 'bg-white/10 text-white/50'
+                              }`}
+                            >
+                              {fairyLightsEnabled ? 'ON' : 'OFF'}
+                            </button>
+                          </div>
+                          <div>
+                            <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                              <span>Curtain Height</span>
+                              <span className="text-[#f4df9e]">{backCurtainHeight} ft</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={8}
+                              max={14}
+                              step={0.5}
+                              value={backCurtainHeight}
+                              onChange={(e) => setBackdrop({ backCurtainHeight: Number(e.target.value) })}
+                              className="w-full"
+                            />
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* ==================== STEP 3: CENTER SIGNAGE ==================== */}
+                {builderStep === 2 && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                      <div>
+                        <div className="font-semibold text-white">Center Text & Signage</div>
+                        <div className="text-[10px] text-white/50">Contour neon boards & die-cut vinyl stickers</div>
+                      </div>
+                      <button
+                        onClick={() => setNeon({ neonEnabled: !neonEnabled })}
+                        className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold uppercase cursor-pointer ${
+                          neonEnabled ? 'bg-[#d4af37] text-[#08080c]' : 'bg-white/10 text-white/50'
+                        }`}
+                      >
+                        {neonEnabled ? 'ON' : 'OFF'}
+                      </button>
+                    </div>
+
+                    {neonEnabled && (
+                      <>
+                        <div className="grid grid-cols-2 gap-2">
+                          {(
+                            [
+                              ['neon', 'Neon Hanging'],
+                              ['vinyl-sticker', 'Vinyl Sticker'],
+                            ] as [SignStyle, string][]
+                          ).map(([st, lbl]) => (
+                            <button
+                              key={st}
+                              onClick={() => setNeon({ signStyle: st })}
+                              className={`py-2 px-3 rounded-xl text-[11px] font-medium border cursor-pointer transition ${
+                                signStyle === st
+                                  ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                  : 'bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/[0.07]'
+                              }`}
+                            >
+                              {lbl}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            value={neonText}
+                            maxLength={24}
+                            onChange={(e) => setNeon({ neonText: e.target.value })}
+                            placeholder="Main text (e.g. Happy Birthday)"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-xs text-white focus:border-[#d4af37] outline-none"
+                          />
+                          {signStyle === 'vinyl-sticker' && (
+                            <input
+                              type="text"
+                              value={signSubtext}
+                              maxLength={18}
+                              onChange={(e) => setNeon({ signSubtext: e.target.value })}
+                              placeholder="Second line (e.g. LUMOS, TURNS ONE)"
+                              className="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white focus:border-[#d4af37] outline-none"
+                            />
+                          )}
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {[
+                              'Happy Birthday',
+                              'Bride to Be',
+                              'Mom to Be',
+                              'Oh Baby',
+                              "Let's Party",
+                              'Happy Anniversary',
+                              'Better Together',
+                              'Cheers',
+                            ].map((txt) => (
+                              <button
+                                key={txt}
+                                onClick={() => setNeon({ neonText: txt })}
+                                className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#d4af37]/20 text-[10px] text-white/75 cursor-pointer"
+                              >
+                                {txt}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <span className="block text-white/75 font-medium mb-2">
+                            Font Style (Cursive & Non-Cursive)
+                          </span>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            {(Object.keys(SIGN_FONT_MAP) as SignFont[]).map((fKey) => {
+                              const fInfo = SIGN_FONT_MAP[fKey];
+                              const active = signFont === fKey;
+                              return (
+                                <button
+                                  key={fKey}
+                                  onClick={() => setNeon({ signFont: fKey })}
+                                  className={`py-2 px-2.5 rounded-xl border text-left transition cursor-pointer ${
+                                    active
+                                      ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                      : 'bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/[0.07]'
+                                  }`}
+                                >
+                                  <div
+                                    className="text-sm leading-tight truncate"
+                                    style={{ fontFamily: fInfo.cssFamily }}
+                                  >
+                                    {fInfo.label}
+                                  </div>
+                                  <div className="text-[9px] text-white/40 mt-0.5">
+                                    {fInfo.isCursive ? 'Cursive' : 'Non-Cursive'}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+                          <div>
+                            <span className="block text-[10.5px] text-white/65 mb-1.5">
+                              {signStyle === 'vinyl-sticker' ? 'Sticker Color' : 'Neon / Text Color'}
+                            </span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {[
+                                ...NEON_COLORS,
+                                { name: 'Black', hex: '#141418' },
+                                { name: 'Gold', hex: '#d4af37' },
+                                { name: 'Plum', hex: '#5b3a6e' },
+                              ].map((c) => (
+                                <button
+                                  key={c.hex}
+                                  onClick={() => setNeon({ neonColor: c.hex })}
+                                  title={c.name}
+                                  className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
+                                    neonColor === c.hex ? 'border-white scale-115' : 'border-white/20'
+                                  }`}
+                                  style={{ backgroundColor: c.hex }}
+                                />
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="space-y-2.5 pt-1">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10.5px] text-white/65 font-medium">
+                                Position & Size (Clipped to Backdrop)
+                              </span>
+                              {(neonOffsetX !== 0 || neonHeightOffset !== 0.25) && (
+                                <button
+                                  onClick={() => setNeon({ neonOffsetX: 0, neonHeightOffset: 0.25 })}
+                                  className="text-[10px] text-[#f4df9e] hover:underline cursor-pointer"
+                                >
+                                  Center
+                                </button>
+                              )}
+                            </div>
+                            <div>
+                              <div className="flex justify-between text-[10px] text-white/60 mb-1">
+                                <span>Size</span>
+                                <span>{Math.round(neonScale * 100)}%</span>
+                              </div>
+                              <input
+                                type="range"
+                                min={0.55}
+                                max={1.5}
+                                step={0.05}
+                                value={neonScale}
+                                onChange={(e) => setNeon({ neonScale: Number(e.target.value) })}
+                                className="w-full"
+                              />
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <div className="flex justify-between text-[10px] text-white/60 mb-1">
+                                  <span>Position X</span>
+                                  <span>{neonOffsetX.toFixed(1)} ft</span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={-5.5}
+                                  max={5.5}
+                                  step={0.1}
+                                  value={neonOffsetX}
+                                  onChange={(e) => setNeon({ neonOffsetX: Number(e.target.value) })}
+                                  className="w-full"
+                                />
+                              </div>
+                              <div>
+                                <div className="flex justify-between text-[10px] text-white/60 mb-1">
+                                  <span>Position Y</span>
+                                  <span>{neonHeightOffset.toFixed(1)} ft</span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={-2.5}
+                                  max={2.8}
+                                  step={0.1}
+                                  value={neonHeightOffset}
+                                  onChange={(e) =>
+                                    setNeon({ neonHeightOffset: Number(e.target.value) })
+                                  }
+                                  className="w-full"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {/* ==================== STEP 4: BALLOONS & ATTACHMENTS ==================== */}
+                {builderStep === 3 && (
+                  <div className="space-y-5">
+                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                      <div>
+                        <div className="font-semibold text-white">Organic Balloon Garland</div>
+                        <div className="text-[10px] text-white/50">Auto-fits your active backdrop</div>
+                      </div>
+                      <button
+                        onClick={() => setBalloons({ balloonsEnabled: !balloonsEnabled })}
+                        className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold uppercase cursor-pointer ${
+                          balloonsEnabled ? 'bg-[#d4af37] text-[#08080c]' : 'bg-white/10 text-white/50'
+                        }`}
+                      >
+                        {balloonsEnabled ? 'ON' : 'OFF'}
+                      </button>
+                    </div>
+
+                    {balloonsEnabled && (
+                      <>
+                        <div>
+                          <span className="block text-white/80 font-medium mb-2">
+                            How Many Balloon Colors?
+                          </span>
+                          <div className="grid grid-cols-5 gap-1.5">
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <button
+                                key={n}
+                                onClick={() => setBalloons({ balloonColorCount: n })}
+                                className={`py-2 rounded-xl font-semibold text-xs border transition cursor-pointer ${
+                                  balloonColorCount === n
+                                    ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e]'
+                                    : 'bg-white/[0.03] text-white/75 border-white/10 hover:bg-white/[0.08]'
+                                }`}
+                              >
+                                {n}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          {Array.from({ length: balloonColorCount }).map((_, idx) => {
+                            const currentHex = balloonColors[idx] || '#d4af37';
+                            return (
+                              <div
+                                key={idx}
+                                className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-2"
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <span
+                                      className="w-4 h-4 rounded-full border border-white/40"
+                                      style={{ backgroundColor: currentHex }}
+                                    />
+                                    <span className="text-[11px] font-medium text-white/85">
+                                      Color {idx + 1}
+                                    </span>
+                                  </div>
+                                  <label className="text-[10px] text-[#f4df9e] cursor-pointer flex items-center gap-1">
+                                    <span>Custom</span>
+                                    <input
+                                      type="color"
+                                      value={currentHex}
+                                      onChange={(e) => setBalloonColorAt(idx, e.target.value)}
+                                      className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
+                                    />
+                                  </label>
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {COLOR_SWATCHES.slice(0, 12).map((sw) => (
+                                    <button
+                                      key={sw.hex}
+                                      onClick={() => setBalloonColorAt(idx, sw.hex)}
+                                      className={`w-5 h-5 rounded-full border cursor-pointer ${
+                                        currentHex.toLowerCase() === sw.hex.toLowerCase()
+                                          ? 'border-white scale-115 ring-1 ring-[#d4af37]'
+                                          : 'border-white/20'
+                                      }`}
+                                      style={{ backgroundColor: sw.hex }}
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {CURATED_BALLOON_PALETTES.map((pal) => (
+                            <button
+                              key={pal.name}
+                              onClick={() =>
+                                setBalloons({
+                                  balloonColorCount: pal.count,
+                                  balloonColors: pal.colors,
+                                })
+                              }
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-[#d4af37]/15 border border-white/10 text-[10px] text-white/80 cursor-pointer"
+                            >
+                              <span className="flex -space-x-1">
+                                {pal.colors.slice(0, pal.count).map((c, i) => (
+                                  <span
+                                    key={i}
+                                    className="w-2.5 h-2.5 rounded-full border border-black/50"
+                                    style={{ backgroundColor: c }}
+                                  />
+                                ))}
+                              </span>
+                              <span>{pal.name}</span>
+                            </button>
+                          ))}
+                        </div>
+
+                        <div>
+                          <span className="block text-white/75 font-medium mb-2">Garland Shape</span>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            {(
+                              [
+                                ['asymmetric-arch', 'Asymmetric Sweep'],
+                                [
+                                  'full-360',
+                                  backdropType === 'ring' || backdropType === 'double-ring'
+                                    ? 'Full 360° Ring'
+                                    : backdropType === 'hex-arch'
+                                    ? 'Full 360° Hexagon'
+                                    : 'Full Frame Wrap',
+                                ],
+                                ['full-arch', 'Full Framing Arch'],
+                                ['crescent-half', 'Half-Moon Crescent'],
+                                [
+                                  'top-crown',
+                                  backdropType === 'ring' ||
+                                  backdropType === 'double-ring' ||
+                                  backdropType === 'chiara-triple' ||
+                                  backdropType === 'hex-arch'
+                                    ? 'Curved Top Crown'
+                                    : 'Top Header Cloud',
+                                ],
+                                ['opposite-clusters', 'Diagonal Clusters'],
+                                ['left-cascade', 'Left Cascade'],
+                                ['right-cascade', 'Right Cascade'],
+                                ['double-pillars', 'Twin Pillars'],
+                              ] as [BalloonLayout, string][]
+                            ).map(([id, label]) => (
+                              <button
+                                key={id}
+                                onClick={() => setBalloons({ balloonLayout: id })}
+                                className={`py-2 px-2.5 rounded-xl text-[11px] font-medium border transition cursor-pointer ${
+                                  balloonLayout === id
+                                    ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                    : 'bg-white/[0.03] border-white/10 text-white/70 hover:bg-white/[0.07]'
+                                }`}
+                              >
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <span className="block text-white/75 font-medium mb-1.5">Fullness</span>
+                            <div className="grid grid-cols-2 gap-1">
+                              {(
+                                [
+                                  ['minimal', 'Minimal'],
+                                  ['classic', 'Classic'],
+                                  ['lush', 'Lush'],
+                                  ['grand', 'Grand'],
+                                ] as [BalloonFullness, string][]
+                              ).map(([id, lbl]) => (
+                                <button
+                                  key={id}
+                                  onClick={() => setBalloons({ balloonFullness: id })}
+                                  className={`py-1.5 rounded-lg text-[10px] border cursor-pointer ${
+                                    balloonFullness === id
+                                      ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                      : 'bg-white/[0.03] border-white/10 text-white/70'
+                                  }`}
+                                >
+                                  {lbl}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <div>
+                            <span className="block text-white/75 font-medium mb-1.5">Finish</span>
+                            <div className="grid grid-cols-2 gap-1">
+                              {(
+                                [
+                                  ['mixed', 'Mixed'],
+                                  ['chrome', 'Chrome'],
+                                  ['pearl', 'Pearl'],
+                                  ['matte', 'Matte'],
+                                ] as [BalloonFinish, string][]
+                              ).map(([id, lbl]) => (
+                                <button
+                                  key={id}
+                                  onClick={() => setBalloons({ balloonFinish: id })}
+                                  className={`py-1.5 rounded-lg text-[10px] border cursor-pointer ${
+                                    balloonFinish === id
+                                      ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                      : 'bg-white/[0.03] border-white/10 text-white/70'
+                                  }`}
+                                >
+                                  {lbl}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 3D Balloon Attachments */}
+                        <div className="p-3.5 rounded-xl bg-white/[0.03] border border-[#d4af37]/25 space-y-2.5">
+                          <span className="block text-[#f4df9e] font-semibold">
+                            3D Attachments & Stickers
+                          </span>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            {(
+                              [
+                                ['butterflies', '🦋 3D Butterflies'],
+                                ['tropical-leaves', '🌿 Monstera Leaves'],
+                                ['climbers', '🌱 Hanging Climbers'],
+                                ['floral-tucks', '🌸 3D Roses'],
+                                ['stars-sparkles', '✨ Foil Stars'],
+                                ['satin-bows', '🎀 Satin Bows'],
+                              ] as [BalloonAttachmentType, string][]
+                            ).map(([att, label]) => {
+                              const active = balloonAttachments.includes(att);
+                              return (
+                                <button
+                                  key={att}
+                                  onClick={() => toggleBalloonAttachment(att)}
+                                  className={`py-2 px-2.5 rounded-xl text-left text-[11px] font-medium border cursor-pointer ${
+                                    active
+                                      ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                      : 'bg-black/25 border-white/10 text-white/70 hover:bg-white/[0.07]'
+                                  }`}
+                                >
+                                  {label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          {balloonAttachments.some(
+                            (a) =>
+                              a === 'butterflies' ||
+                              a === 'floral-tucks' ||
+                              a === 'stars-sparkles' ||
+                              a === 'satin-bows'
+                          ) && (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {COLOR_SWATCHES.slice(0, 14).map((sw) => (
+                                <button
+                                  key={sw.hex}
+                                  onClick={() => setBalloons({ attachmentColor: sw.hex })}
+                                  className={`w-5 h-5 rounded-full border cursor-pointer ${
+                                    attachmentColor === sw.hex
+                                      ? 'border-white scale-115 ring-1 ring-[#d4af37]'
+                                      : 'border-white/20'
+                                  }`}
+                                  style={{ backgroundColor: sw.hex }}
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {/* ==================== STEP 5: STAGE PROPS ==================== */}
+                {builderStep === 4 && (
+                  <div className="space-y-5">
+                    <div>
+                      <span className="block text-white/80 font-medium mb-2">Tap to Add Props</span>
+                      <div className="grid grid-cols-2 gap-2">
+                        {PROP_CATALOG.map((item) => (
+                          <button
+                            key={item.type}
+                            onClick={() => addProp(item.type)}
+                            className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-[#d4af37]/15 border border-white/10 hover:border-[#d4af37]/45 text-left transition cursor-pointer"
+                          >
+                            <span>{item.emoji}</span>
+                            <span className="text-[11px] text-white/85 flex-1 truncate">{item.label}</span>
+                            <Plus className="w-3.5 h-3.5 text-[#d4af37]" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {selectedProp && (
+                      <div className="p-3.5 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/40 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-semibold text-[#f7e7b4]">{selectedProp.label}</span>
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => duplicateProp(selectedProp.id)}
+                              className="p-1.5 rounded-lg bg-black/35 text-white/75 hover:text-[#f4df9e] cursor-pointer"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => removeProp(selectedProp.id)}
+                              className="p-1.5 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/35 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {selectedProp.type === 'plinth' && (
+                          <div className="grid grid-cols-4 gap-1">
+                            {(
+                              [
+                                ['fluted', 'Fluted'],
+                                ['smooth', 'Smooth'],
+                                ['wood-bark', 'Wood'],
+                                ['velvet', 'Velvet'],
+                              ] as [PlinthStyle, string][]
+                            ).map(([st, lbl]) => (
+                              <button
+                                key={st}
+                                onClick={() => updateProp(selectedProp.id, { plinthStyle: st })}
+                                className={`py-1 rounded-lg text-[10px] border cursor-pointer ${
+                                  (selectedProp.plinthStyle || 'fluted') === st
+                                    ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e] font-semibold'
+                                    : 'bg-black/35 text-white/70 border-white/10'
+                                }`}
+                              >
+                                {lbl}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {selectedProp.type === 'marquee' && (
+                          <input
+                            type="text"
+                            maxLength={4}
+                            value={selectedProp.text || '1'}
+                            onChange={(e) =>
+                              updateProp(selectedProp.id, { text: e.target.value.toUpperCase() })
+                            }
+                            placeholder="Number / Text (e.g. 25, ONE)"
+                            className="w-full px-3 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs text-white outline-none focus:border-[#d4af37]"
+                          />
+                        )}
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                              <span>Left / Right</span>
+                              <span>{selectedProp.x.toFixed(1)} ft</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={-stageWidth / 2 + 1}
+                              max={stageWidth / 2 - 1}
+                              step={0.2}
+                              value={selectedProp.x}
+                              onChange={(e) => updateProp(selectedProp.id, { x: Number(e.target.value) })}
+                              className="w-full"
+                            />
+                          </div>
+                          <div>
+                            <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                              <span>Back / Front</span>
+                              <span>{selectedProp.z.toFixed(1)} ft</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={-stageDepth / 2 + 1}
+                              max={stageDepth / 2 - 1}
+                              step={0.2}
+                              value={selectedProp.z}
+                              onChange={(e) => updateProp(selectedProp.id, { z: Number(e.target.value) })}
+                              className="w-full"
+                            />
+                          </div>
+                          <div>
+                            <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                              <span>Rotate</span>
+                              <span>{selectedProp.rotationY}°</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={-180}
+                              max={180}
+                              step={5}
+                              value={selectedProp.rotationY}
+                              onChange={(e) =>
+                                updateProp(selectedProp.id, { rotationY: Number(e.target.value) })
+                              }
+                              className="w-full"
+                            />
+                          </div>
+                          <div>
+                            <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                              <span>Scale</span>
+                              <span>{Math.round(selectedProp.scale * 100)}%</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={0.55}
+                              max={1.6}
+                              step={0.05}
+                              value={selectedProp.scale}
+                              onChange={(e) =>
+                                updateProp(selectedProp.id, { scale: Number(e.target.value) })
+                              }
+                              className="w-full"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {COLOR_SWATCHES.slice(0, 10).map((sw) => (
+                            <button
+                              key={sw.hex}
+                              onClick={() => updateProp(selectedProp.id, { color: sw.hex })}
+                              className={`w-5 h-5 rounded-full border cursor-pointer ${
+                                selectedProp.color === sw.hex ? 'border-white scale-115' : 'border-white/20'
+                              }`}
+                              style={{ backgroundColor: sw.hex }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div>
+                      <span className="block text-white/60 text-[11px] mb-2">
+                        On Stage ({props.length} items — tap any prop to edit)
+                      </span>
+                      {props.length === 0 ? (
+                        <div className="p-4 rounded-xl bg-white/[0.02] border border-dashed border-white/12 text-center text-[11px] text-white/45">
+                          Stage is empty — tap any prop above to place it on stage.
+                        </div>
+                      ) : (
+                        <div className="space-y-1.5">
+                          {props.map((p) => (
+                            <div
+                              key={p.id}
+                              onClick={() => selectProp(p.id)}
+                              className={`flex items-center justify-between px-3 py-2 rounded-xl border transition cursor-pointer ${
+                                selectedPropId === p.id
+                                  ? 'bg-[#d4af37]/15 border-[#d4af37]/50 text-[#f7e7b4]'
+                                  : 'bg-white/[0.02] border-white/8 text-white/75 hover:bg-white/[0.06]'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className="w-2.5 h-2.5 rounded-full border border-white/30"
+                                  style={{ backgroundColor: p.color }}
+                                />
+                                <span className="text-[11px]">{p.label}</span>
+                              </div>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  removeProp(p.id);
+                                }}
+                                className="text-white/35 hover:text-red-400 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* ==================== STEP 6: GUESTS & SEATING ==================== */}
+                {builderStep === 5 && (
+                  <div className="space-y-5">
+                    {/* Master Seating ON / OFF Toggle (Default OFF for clean stage focus!) */}
+                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                      <div>
+                        <div className="font-semibold text-white">Guest Seating & Tables</div>
+                        <div className="text-[10px] text-white/50">
+                          Turn ON to plan guest capacity & table layout
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setSeating({ seatingEnabled: !seatingEnabled })}
+                        className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold uppercase cursor-pointer ${
+                          seatingEnabled ? 'bg-[#d4af37] text-[#08080c]' : 'bg-white/10 text-white/50'
+                        }`}
+                      >
+                        {seatingEnabled ? 'ON' : 'OFF'}
+                      </button>
+                    </div>
+
+                    {seatingEnabled && (
+                      <>
+                    <div className="p-3.5 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/30 flex items-center justify-between">
+                      <div>
+                        <div className="text-[10px] uppercase tracking-widest text-[#e6cf85]">
+                          Venue Capacity
+                        </div>
+                        <div className="text-lg font-display font-semibold text-[#f9ebc0]">
+                          {guestCount} Guests
+                        </div>
+                      </div>
+                      <div className="text-right text-[11px] text-white/75">
+                        <div>
+                          <strong className="text-[#f4df9e]">{seatingMetrics.unitCount}</strong>{' '}
+                          {tableStyle === 'theater-rows' ? 'Rows' : 'Tables'}
+                        </div>
+                        <div className="text-[10px] text-white/50">
+                          {seatingMetrics.totalSeats} seats total
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Adjustable Stage-to-Seating Space / Gap */}
+                    <div>
+                      <div className="flex justify-between mb-1.5">
+                        <span className="text-white/75 font-medium">Space From Stage</span>
+                        <span className="text-[#f4df9e] font-semibold">{seatingGapFt} ft</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={6}
+                        max={26}
+                        step={1}
+                        value={seatingGapFt}
+                        onChange={(e) => setSeating({ seatingGapFt: Number(e.target.value) })}
+                        className="w-full"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between mb-1.5">
+                        <span className="text-white/75 font-medium">How Many Guests?</span>
+                        <span className="text-[#f4df9e] font-semibold">{guestCount} people</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={10}
+                        max={250}
+                        step={5}
+                        value={guestCount}
+                        onChange={(e) => setSeating({ guestCount: Number(e.target.value) })}
+                        className="w-full"
+                      />
+                      <div className="flex gap-1.5 mt-2">
+                        {[30, 60, 100, 150, 200].map((n) => (
+                          <button
+                            key={n}
+                            onClick={() => setSeating({ guestCount: n })}
+                            className={`flex-1 py-1.5 rounded-lg text-[10px] font-semibold border cursor-pointer ${
+                              guestCount === n
+                                ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e]'
+                                : 'bg-white/5 text-white/65 border-white/10 hover:bg-white/10'
+                            }`}
+                          >
+                            {n}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="block text-white/75 font-medium mb-2">Table Style</span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {(
+                          [
+                            ['round-8', 'Round (8/table)'],
+                            ['round-10', 'Grand Round (10)'],
+                            ['imperial-long', 'Long Imperial'],
+                            ['cocktail-high', 'Cocktail High-Tops'],
+                            ['theater-rows', 'Theater Rows'],
+                          ] as [TableStyle, string][]
+                        ).map(([id, label]) => (
+                          <button
+                            key={id}
+                            onClick={() => setSeating({ tableStyle: id })}
+                            className={`py-2 px-2.5 rounded-xl text-left text-[11px] font-medium border cursor-pointer ${
+                              tableStyle === id
+                                ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                : 'bg-white/[0.03] border-white/10 text-white/70 hover:bg-white/[0.07]'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="block text-white/75 font-medium mb-2">Floor Arrangement</span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {(
+                          [
+                            ['banquet-grid', 'Banquet Grid'],
+                            ['center-aisle', 'Center Aisle'],
+                            ['u-shape', 'U-Shape VIP'],
+                            ['cabaret', 'Cabaret View'],
+                            ['lounge-clusters', 'Lounge Clusters'],
+                          ] as [LayoutPattern, string][]
+                        ).map(([id, label]) => (
+                          <button
+                            key={id}
+                            onClick={() => setSeating({ layoutPattern: id })}
+                            className={`py-2 px-2.5 rounded-xl text-left text-[11px] font-medium border cursor-pointer ${
+                              layoutPattern === id
+                                ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                : 'bg-white/[0.03] border-white/10 text-white/70 hover:bg-white/[0.07]'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+                      <div>
+                        <span className="block text-[11px] text-white/75 font-medium mb-1.5">
+                          Chair Style
+                        </span>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {(
+                            [
+                              ['gold-chiavari', 'Gold Chiavari'],
+                              ['black-velvet', 'Obsidian Velvet'],
+                              ['white-modern', 'Ivory Modern'],
+                              ['acrylic-ghost', 'Acrylic Ghost'],
+                            ] as [ChairStyle, string][]
+                          ).map(([id, label]) => (
+                            <button
+                              key={id}
+                              onClick={() => setSeating({ chairStyle: id })}
+                              className={`py-1.5 px-2.5 rounded-lg text-[10.5px] border cursor-pointer ${
+                                chairStyle === id
+                                  ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                  : 'bg-black/25 border-white/10 text-white/70'
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <span className="block text-[11px] text-white/75 font-medium mb-1.5">
+                          Table Linen Color
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {COLOR_SWATCHES.slice(0, 12).map((sw) => (
+                            <button
+                              key={sw.hex}
+                              onClick={() => setSeating({ linenColor: sw.hex })}
+                              className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                                linenColor === sw.hex ? 'border-white scale-115' : 'border-white/20'
+                              }`}
+                              style={{ backgroundColor: sw.hex }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-white/8">
+                        <span className="text-white/80 font-medium text-[11px]">Table Centerpieces</span>
+                        <button
+                          onClick={() => setSeating({ centerpieces: !centerpieces })}
+                          className={`px-3 py-1 rounded-full text-[10px] font-semibold uppercase cursor-pointer ${
+                            centerpieces ? 'bg-[#d4af37] text-[#08080c]' : 'bg-white/10 text-white/50'
+                          }`}
+                        >
+                          {centerpieces ? 'ON' : 'OFF'}
+                        </button>
+                      </div>
+                    </div>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Sticky Guided Step Footer (Fitts's Law — clear Back & Next Step / Get Quote) */}
+              <div className="px-4 py-3 border-t border-white/8 bg-black/35 flex items-center justify-between gap-2">
+                <button
+                  onClick={() =>
+                    builderStep === 0 ? setStudioMode('home') : setBuilderStep(builderStep - 1)
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/8 hover:bg-white/14 text-xs text-white/80 transition cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>{builderStep === 0 ? 'Themes' : 'Back'}</span>
+                </button>
+
+                {builderStep < BUILDER_STEPS.length - 1 ? (
+                  <button
+                    onClick={() => setBuilderStep(builderStep + 1)}
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#c89d2a] via-[#e9cc78] to-[#c89d2a] text-[#09090d] font-semibold text-xs hover:brightness-110 transition cursor-pointer"
+                  >
+                    <span>Next: {BUILDER_STEPS[builderStep + 1].label}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setShowSummaryModal(true)}
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#c89d2a] via-[#e9cc78] to-[#c89d2a] text-[#09090d] font-semibold text-xs hover:brightness-110 transition cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>Review & Get Quote</span>
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </aside>
+  );
+};

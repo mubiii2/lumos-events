@@ -15,6 +15,7 @@ import {
   RotateCw,
   Instagram,
   Phone,
+  VolumeX,
 } from 'lucide-react';
 import {
   useEventStore,
@@ -23,6 +24,7 @@ import {
   TimeOfDay,
 } from '../store/useEventStore';
 import { calculateSeatingMetrics } from '../scene/SeatingLayout3D';
+import { ambientMusic } from '../utils/ambientMusic';
 
 interface TopBarProps {
   onSnapshot: () => void;
@@ -49,7 +51,15 @@ const TIME_ITEMS: { id: TimeOfDay; label: string; icon: React.ReactNode }[] = [
 
 export const TopBar: React.FC<TopBarProps> = ({ onSnapshot }) => {
   const [phoneMenuOpen, setPhoneMenuOpen] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(ambientMusic.isPlaying());
   const phoneRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = ambientMusic.subscribe(({ playing }) => {
+      setMusicPlaying(playing);
+    });
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -196,7 +206,30 @@ export const TopBar: React.FC<TopBarProps> = ({ onSnapshot }) => {
         </div>
 
         {/* Right: Actions */}
-        <div className="pointer-events-auto flex items-center gap-2">
+        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+          <button
+            data-music-toggle="true"
+            onClick={() => ambientMusic.toggle()}
+            title={musicPlaying ? 'Mute Soft Ambient Music' : 'Play Soft Ambient Music'}
+            aria-label={musicPlaying ? 'Mute Soft Ambient Music' : 'Play Soft Ambient Music'}
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl backdrop-blur-xl border text-xs transition cursor-pointer ${
+              musicPlaying
+                ? 'bg-[#d4af37]/18 border-[#d4af37]/50 text-[#f6e3a1] shadow-[0_0_16px_rgba(212,175,55,0.2)]'
+                : 'bg-[#0c0c12]/85 border-white/12 text-white/70 hover:text-[#f4df9e] hover:border-[#d4af37]/45'
+            }`}
+          >
+            {musicPlaying ? (
+              <span className="inline-flex items-end gap-[2px] h-3.5 w-3.5 justify-center" aria-hidden="true">
+                <span className="w-[2px] rounded-full bg-[#f4df9e] lumos-eq-1" />
+                <span className="w-[2px] rounded-full bg-[#f4df9e] lumos-eq-2" />
+                <span className="w-[2px] rounded-full bg-[#f4df9e] lumos-eq-3" />
+              </span>
+            ) : (
+              <VolumeX className="w-3.5 h-3.5" />
+            )}
+            <span className="hidden md:inline">{musicPlaying ? 'Music On' : 'Music'}</span>
+          </button>
+
           <button
             onClick={() => setShowIntro(true)}
             title="Replay Intro Motion Graphics"

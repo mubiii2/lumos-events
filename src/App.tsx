@@ -1,16 +1,44 @@
-import React, { useRef, useCallback } from 'react';
+import React, { useRef, useCallback, useEffect } from 'react';
 import { useEventStore } from './store/useEventStore';
 import { LumosIntro } from './components/LumosIntro';
 import { EventCanvas } from './scene/EventCanvas';
 import { TopBar } from './components/TopBar';
 import { StudioSidebar } from './components/StudioSidebar';
 import { SummaryModal } from './components/SummaryModal';
+import { ambientMusic } from './utils/ambientMusic';
 
 export const App: React.FC = () => {
   const showIntro = useEventStore((s) => s.showIntro);
   const setShowIntro = useEventStore((s) => s.setShowIntro);
   const eventTitle = useEventStore((s) => s.eventTitle);
   const canvasContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // Gently fade in soft ambient music on first user gesture (respecting browser autoplay rules)
+  useEffect(() => {
+    const unlockAudio = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.('[data-music-toggle="true"]')) return;
+      if (!ambientMusic.isMutedByUser() && !ambientMusic.isPlaying()) {
+        ambientMusic.start(false);
+      }
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+
+    const onVisibility = () => {
+      ambientMusic.handleVisibilityChange(document.hidden);
+    };
+
+    window.addEventListener('pointerdown', unlockAudio, { passive: true });
+    window.addEventListener('keydown', unlockAudio, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   const handleSnapshot = useCallback(() => {
     const canvas = canvasContainerRef.current?.querySelector('canvas');

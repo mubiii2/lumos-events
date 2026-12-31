@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Sparkles,
   Maximize2,
@@ -111,14 +111,129 @@ const BACKDROP_OPTIONS: { id: BackdropType; label: string; desc: string }[] = [
 ];
 
 const MODULAR_PANEL_CATALOG: { kind: ModularPanelKind; label: string }[] = [
-  { kind: 'chiara-arch', label: 'Chiara Arch' },
-  { kind: 'square-panel', label: 'Square Panel' },
-  { kind: 'wave-arch', label: 'W-Arch Wave' },
-  { kind: 'half-arch', label: 'Half-Arch Sail' },
-  { kind: 'square-frame', label: 'Metal Frame' },
-  { kind: 'ring', label: 'Metal Ring' },
-  { kind: 'shimmer-panel', label: 'Shimmer Panel' },
+  { kind: 'chiara-arch', label: 'Arch' },
+  { kind: 'square-panel', label: 'Square' },
+  { kind: 'wave-arch', label: 'Wave' },
+  { kind: 'half-arch', label: 'Half-Arch' },
+  { kind: 'ring', label: 'Ring' },
+  { kind: 'square-frame', label: 'Frame' },
+  { kind: 'shimmer-panel', label: 'Shimmer' },
 ];
+
+/** Crisp miniature SVG silhouette icons so clients immediately recognize every backdrop shape */
+const BackdropMiniIcon: React.FC<{ id: BackdropType | ModularPanelKind }> = ({ id }) => {
+  switch (id) {
+    case 'ring':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <circle cx="18" cy="14" r="10.5" stroke="currentColor" strokeWidth="2.2" />
+        </svg>
+      );
+    case 'double-ring':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <circle cx="18" cy="14" r="10.5" stroke="currentColor" strokeWidth="1.8" />
+          <circle cx="18" cy="14" r="7.5" stroke="currentColor" strokeWidth="1.3" strokeOpacity="0.65" />
+        </svg>
+      );
+    case 'chiara-triple':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <path d="M5 25V12a5 5 0 0 1 10 0v13" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.65" />
+          <path d="M21 25V13a5 5 0 0 1 10 0v12" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.65" />
+          <path d="M12 25V9a6 6 0 0 1 12 0v16" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+      );
+    case 'arch-square-arch':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <path d="M4 25V13a4.5 4.5 0 0 1 9 0v12" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.65" />
+          <path d="M23 25V13a4.5 4.5 0 0 1 9 0v12" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.65" />
+          <rect x="12" y="5" width="12" height="20" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+      );
+    case 'wave-square':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <path d="M4 25V11c2-4 5-4 6-1c1-3 3-3 4 0" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.65" />
+          <path d="M22 10c1-3 3-3 4 0c1-3 4-3 6 1v14" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.65" />
+          <rect x="12" y="5" width="12" height="20" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+      );
+    case 'ring-shimmer':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <rect x="6" y="4" width="24" height="21" stroke="currentColor" strokeWidth="1.3" strokeDasharray="2 2" strokeOpacity="0.6" />
+          <circle cx="18" cy="14.5" r="8.5" stroke="currentColor" strokeWidth="2" />
+        </svg>
+      );
+    case 'sail-arch-combo':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <path d="M4 25V15Q4 8 12 8v17" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.65" />
+          <path d="M24 25V8Q32 8 32 15v10" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.65" />
+          <path d="M12 25V9a6 6 0 0 1 12 0v16" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+      );
+    case 'square-frame':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <rect x="7" y="4" width="22" height="21" stroke="currentColor" strokeWidth="2.1" />
+        </svg>
+      );
+    case 'square-panel':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <rect x="9" y="4" width="18" height="21" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.9" />
+        </svg>
+      );
+    case 'chiara-arch':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <path d="M10 25V12a8 8 0 0 1 16 0v13" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.9" />
+        </svg>
+      );
+    case 'wave-arch':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <path d="M9 25V11c2-6 7-6 9-1c2-5 7-5 9 1v14" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.9" />
+        </svg>
+      );
+    case 'half-arch':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <path d="M10 25V15Q10 5 26 5v20" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.9" />
+        </svg>
+      );
+    case 'hex-arch':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <polygon points="18,3 29,9.5 29,21.5 18,26 7,21.5 7,9.5" stroke="currentColor" strokeWidth="1.9" />
+        </svg>
+      );
+    case 'shimmer-wall':
+    case 'shimmer-panel':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <rect x="6" y="4" width="24" height="21" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M14 4v21M22 4v21M6 11h24M6 18h24" stroke="currentColor" strokeWidth="1" strokeOpacity="0.5" />
+        </svg>
+      );
+    case 'drape-wall':
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <line x1="5" y1="5" x2="31" y2="5" stroke="currentColor" strokeWidth="2" />
+          <path d="M8 5v20M13 5v20M18 5v20M23 5v20M28 5v20" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.7" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 36 28" className="w-8 h-6 shrink-0" fill="none">
+          <line x1="7" y1="22" x2="29" y2="22" stroke="currentColor" strokeWidth="1.8" strokeDasharray="3 3" />
+        </svg>
+      );
+  }
+};
 
 const BACK_CURTAIN_OPTIONS: { id: BackCurtainType; label: string; desc: string }[] = [
   { id: 'none', label: 'No Curtain', desc: 'Open background' },
@@ -151,6 +266,9 @@ const BUILDER_STEPS = [
 export const StudioSidebar: React.FC = () => {
   // Open by default on BOTH mobile (split-screen bottom half!) and desktop (left floating panel)
   const [collapsed, setCollapsed] = useState(false);
+  const [themeFilter, setThemeFilter] = useState<'all' | 'kids' | 'milestone' | 'ceremony'>('all');
+  const [backdropSubTab, setBackdropSubTab] = useState<'templates' | 'custom' | 'curtain'>('templates');
+  const [showFinePos, setShowFinePos] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoSummary, setPhotoSummary] = useState<string | null>(null);
   const [photoColors, setPhotoColors] = useState<string[]>([]);
@@ -219,6 +337,17 @@ export const StudioSidebar: React.FC = () => {
   const changeCustomPanelKind = useEventStore((s) => s.changeCustomPanelKind);
   const setBackdrop = useEventStore((s) => s.setBackdrop);
 
+  // When entering Step 2 (Backdrop), automatically open the active mode tab
+  useEffect(() => {
+    if (studioMode === 'builder' && builderStep === 1) {
+      if (customPanels.length > 0 && backdropType === 'none') {
+        setBackdropSubTab('custom');
+      } else if (backdropSubTab === 'custom' && customPanels.length === 0) {
+        setBackdropSubTab('templates');
+      }
+    }
+  }, [studioMode, builderStep]);
+
   // Signage
   const neonEnabled = useEventStore((s) => s.neonEnabled);
   const signStyle = useEventStore((s) => s.signStyle);
@@ -269,6 +398,17 @@ export const StudioSidebar: React.FC = () => {
 
   const selectedProp = props.find((p) => p.id === selectedPropId) || null;
   const selectedPanel = customPanels.find((p) => p.id === selectedPanelId) || null;
+  const filteredPresets = EVENT_PRESETS.filter((p) => {
+    if (themeFilter === 'all') return true;
+    const text = `${p.name} ${p.category}`.toLowerCase();
+    if (themeFilter === 'kids') {
+      return text.includes('1st') || text.includes('3rd') || text.includes('fairy') || text.includes('safari') || text.includes('mermaid') || text.includes('lavender');
+    }
+    if (themeFilter === 'ceremony') {
+      return text.includes('bridal') || text.includes('baby') || text.includes('noolukettu');
+    }
+    return text.includes('25') || text.includes('70') || text.includes('vip') || text.includes('milestone') || text.includes('party');
+  });
   const isThreeColorBackdrop =
     backdropType === 'chiara-triple' ||
     backdropType === 'arch-square-arch' ||
@@ -453,17 +593,43 @@ export const StudioSidebar: React.FC = () => {
                   )}
                 </div>
 
-                {/* Signature Themes Gallery */}
-                <div className="space-y-2.5">
+                {/* Signature Themes Gallery with Clean Category Filters */}
+                <div className="space-y-3">
                   <div className="flex items-center justify-between px-0.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/50">
-                      Or Start With a Signature Theme
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/55">
+                      Signature Themes
                     </span>
-                    <span className="text-[10px] text-[#d4af37]/80">{EVENT_PRESETS.length} curated</span>
+                    <span className="text-[10px] text-[#d4af37]/85">
+                      {filteredPresets.length} {filteredPresets.length === 1 ? 'theme' : 'themes'}
+                    </span>
+                  </div>
+
+                  {/* Quick Category Filter Pills */}
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    {(
+                      [
+                        ['all', 'All'],
+                        ['kids', 'Kids & 1st'],
+                        ['milestone', 'Birthdays & VIP'],
+                        ['ceremony', 'Bridal & Baby'],
+                      ] as const
+                    ).map(([id, lbl]) => (
+                      <button
+                        key={id}
+                        onClick={() => setThemeFilter(id)}
+                        className={`px-3 py-1 rounded-full text-[10.5px] font-medium border transition shrink-0 cursor-pointer ${
+                          themeFilter === id
+                            ? 'bg-[#d4af37] text-[#09090d] border-[#f4df9e] font-semibold'
+                            : 'bg-white/[0.04] text-white/65 border-white/10 hover:text-white'
+                        }`}
+                      >
+                        {lbl}
+                      </button>
+                    ))}
                   </div>
 
                   <div className="space-y-2.5">
-                    {EVENT_PRESETS.map((preset) => {
+                    {filteredPresets.map((preset) => {
                       const isActive = eventTitle === preset.name;
                       const previewColors = (preset.patch.balloonColors || []).slice(
                         0,
@@ -743,115 +909,547 @@ export const StudioSidebar: React.FC = () => {
                   </div>
                 )}
 
-                {/* ==================== STEP 2: BACKDROP & CURTAIN ==================== */}
+                {/* ==================== STEP 2: BACKDROP & CURTAIN (CLEAN 3-TAB SUB-SWITCHER) ==================== */}
                 {builderStep === 1 && (
-                  <div className="space-y-5">
-                    <div>
-                      <span className="block text-white/80 font-medium mb-2">Main Backdrop Design</span>
-                      <div className="grid grid-cols-2 gap-2">
-                        {BACKDROP_OPTIONS.map((opt) => (
+                  <div className="space-y-4">
+                    {/* Clean 3-Mode Segmented Control: Templates | Custom Build | Back Curtain */}
+                    <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/45 border border-white/10">
+                      {(
+                        [
+                          ['templates', 'Templates'],
+                          ['custom', `Custom${customPanels.length ? ` (${customPanels.length})` : ''}`],
+                          ['curtain', 'Curtain'],
+                        ] as const
+                      ).map(([tabId, lbl]) => {
+                        const active = backdropSubTab === tabId;
+                        return (
                           <button
-                            key={opt.id}
-                            onClick={() => setBackdrop({ backdropType: opt.id })}
-                            className={`p-2.5 rounded-xl text-left border transition cursor-pointer ${
-                              backdropType === opt.id
-                                ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
-                                : 'bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/[0.07]'
+                            key={tabId}
+                            onClick={() => {
+                              setBackdropSubTab(tabId);
+                              if (tabId === 'custom' && customPanels.length === 0) {
+                                setBackdropSequenceCount(3);
+                              }
+                            }}
+                            className={`py-2 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                              active
+                                ? 'bg-[#d4af37] text-[#08080c] shadow-sm'
+                                : 'text-white/65 hover:text-white'
                             }`}
                           >
-                            <div className="font-semibold text-[11px]">{opt.label}</div>
-                            <div className="text-[10px] text-white/45 mt-0.5">{opt.desc}</div>
+                            {lbl}
                           </button>
-                        ))}
-                      </div>
+                        );
+                      })}
                     </div>
 
-                    {backdropType !== 'none' && (
-                      <>
-                        <div>
-                          <span className="block text-white/75 font-medium mb-2">Backdrop Size</span>
-                          <div className="grid grid-cols-4 gap-2">
-                            {[6, 7, 8, 10].map((ft) => (
+                    {/* ---------- SUB-TAB A: READY-MADE BACKDROP TEMPLATES ---------- */}
+                    {backdropSubTab === 'templates' && (
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-2">
+                          {BACKDROP_OPTIONS.map((opt) => {
+                            const active = backdropType === opt.id && customPanels.length === 0;
+                            return (
                               <button
-                                key={ft}
-                                onClick={() => setBackdrop({ backdropSizeFt: ft })}
-                                className={`py-2 rounded-xl font-semibold text-xs border transition cursor-pointer ${
-                                  backdropSizeFt === ft
-                                    ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e]'
-                                    : 'bg-white/[0.03] text-white/75 border-white/10 hover:bg-white/[0.08]'
+                                key={opt.id}
+                                onClick={() => {
+                                  useEventStore.setState({ customPanels: [], selectedPanelId: null });
+                                  setBackdrop({ backdropType: opt.id });
+                                }}
+                                className={`flex items-center gap-2.5 p-2.5 rounded-xl text-left border transition cursor-pointer ${
+                                  active
+                                    ? 'bg-[#d4af37]/20 border-[#d4af37]/65 text-[#f7e7b4]'
+                                    : 'bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/[0.07]'
                                 }`}
                               >
-                                {ft} ft
+                                <BackdropMiniIcon id={opt.id} />
+                                <div className="min-w-0">
+                                  <div className="font-semibold text-[11px] truncate">{opt.label}</div>
+                                  <div className="text-[9.5px] text-white/45 truncate">{opt.desc}</div>
+                                </div>
                               </button>
-                            ))}
+                            );
+                          })}
+                        </div>
+
+                        {backdropType !== 'none' && customPanels.length === 0 && (
+                          <>
+                            <div>
+                              <span className="block text-white/75 font-medium mb-2">Backdrop Size</span>
+                              <div className="grid grid-cols-4 gap-2">
+                                {[6, 7, 8, 10].map((ft) => (
+                                  <button
+                                    key={ft}
+                                    onClick={() => setBackdrop({ backdropSizeFt: ft })}
+                                    className={`py-2 rounded-xl font-semibold text-xs border transition cursor-pointer ${
+                                      backdropSizeFt === ft
+                                        ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e]'
+                                        : 'bg-white/[0.03] text-white/75 border-white/10 hover:bg-white/[0.08]'
+                                    }`}
+                                  >
+                                    {ft} ft
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+                              <div className="space-y-1.5">
+                                <span className="block text-[11px] text-white/75 font-medium">
+                                  {isThreeColorBackdrop ? 'Left Panel Color' : 'Frame Color'}
+                                </span>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {COLOR_SWATCHES.slice(0, 12).map((sw) => (
+                                    <button
+                                      key={sw.hex}
+                                      onClick={() => setBackdrop({ backdropFrameColor: sw.hex })}
+                                      className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                                        backdropFrameColor === sw.hex
+                                          ? 'border-white scale-115'
+                                          : 'border-white/20'
+                                      }`}
+                                      style={{ backgroundColor: sw.hex }}
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+
+                              <div className="space-y-1.5">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[11px] text-white/75 font-medium">
+                                    {isThreeColorBackdrop ? 'Center Panel Color' : 'Panel / Sequin Color'}
+                                  </span>
+                                  {(backdropType === 'ring' ||
+                                    backdropType === 'double-ring' ||
+                                    backdropType === 'square-frame') && (
+                                    <button
+                                      onClick={() =>
+                                        setBackdrop({ backdropInnerFill: !backdropInnerFill })
+                                      }
+                                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer ${
+                                        backdropInnerFill
+                                          ? 'bg-[#d4af37] text-[#08080c]'
+                                          : 'bg-white/10 text-white/55'
+                                      }`}
+                                    >
+                                      {backdropInnerFill ? 'Filled' : 'Open'}
+                                    </button>
+                                  )}
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {COLOR_SWATCHES.slice(0, 14).map((sw) => (
+                                    <button
+                                      key={sw.hex}
+                                      onClick={() => setBackdrop({ backdropPanelColor: sw.hex })}
+                                      className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                                        backdropPanelColor === sw.hex
+                                          ? 'border-white scale-115'
+                                          : 'border-white/20'
+                                      }`}
+                                      style={{ backgroundColor: sw.hex }}
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+
+                              {isThreeColorBackdrop && (
+                                <div className="space-y-1.5">
+                                  <span className="block text-[11px] text-white/75 font-medium">
+                                    Right Panel Color
+                                  </span>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {COLOR_SWATCHES.slice(0, 12).map((sw) => (
+                                      <button
+                                        key={sw.hex}
+                                        onClick={() => setBackdrop({ backdropAccentColor: sw.hex })}
+                                        className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                                          backdropAccentColor === sw.hex
+                                            ? 'border-white scale-115'
+                                            : 'border-white/20'
+                                        }`}
+                                        style={{ backgroundColor: sw.hex }}
+                                      />
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+
+                            {(backdropType === 'ring' || backdropType === 'double-ring') && (
+                              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-white/80 font-medium">Side Fabric Drape</span>
+                                  <button
+                                    onClick={() =>
+                                      setBackdrop({ ringDrapeEnabled: !ringDrapeEnabled })
+                                    }
+                                    className={`px-3 py-1 rounded-full text-[10px] font-semibold uppercase cursor-pointer ${
+                                      ringDrapeEnabled
+                                        ? 'bg-[#d4af37] text-[#08080c]'
+                                        : 'bg-white/10 text-white/50'
+                                    }`}
+                                  >
+                                    {ringDrapeEnabled ? 'ON' : 'OFF'}
+                                  </button>
+                                </div>
+                                {ringDrapeEnabled && (
+                                  <div className="space-y-2.5">
+                                    <div className="grid grid-cols-2 gap-1.5">
+                                      <button
+                                        onClick={() => setBackdrop({ ringDrapeStyle: 'flowing' })}
+                                        className={`py-1.5 px-2 rounded-lg text-[10.5px] font-medium border cursor-pointer ${
+                                          ringDrapeStyle === 'flowing'
+                                            ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                            : 'bg-black/25 border-white/10 text-white/70'
+                                        }`}
+                                      >
+                                        Free Flowing
+                                      </button>
+                                      <button
+                                        onClick={() => setBackdrop({ ringDrapeStyle: 'clipped' })}
+                                        className={`py-1.5 px-2 rounded-lg text-[10.5px] font-medium border cursor-pointer ${
+                                          ringDrapeStyle === 'clipped'
+                                            ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                            : 'bg-black/25 border-white/10 text-white/70'
+                                        }`}
+                                      >
+                                        Clipped to Side
+                                      </button>
+                                    </div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {['#0c5c39', '#ffffff', '#f5b8d4', '#141418', '#991b1b', '#d4af37', '#1e3a8a'].map(
+                                        (hex) => (
+                                          <button
+                                            key={hex}
+                                            onClick={() => setBackdrop({ ringDrapeColor: hex })}
+                                            className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
+                                              ringDrapeColor === hex
+                                                ? 'border-white scale-115'
+                                                : 'border-white/25'
+                                            }`}
+                                            style={{ backgroundColor: hex }}
+                                          />
+                                        )
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    )}
+
+                    {/* ---------- SUB-TAB B: VISUAL CUSTOM ORDERED BUILDER (1–5 PIECES) ---------- */}
+                    {backdropSubTab === 'custom' && (
+                      <div className="space-y-4">
+                        {/* 1. How Many Pieces */}
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-white/80 font-medium">How Many Pieces?</span>
+                            <span className="text-[10px] text-white/45">Auto-spaced left to right</span>
+                          </div>
+                          <div className="grid grid-cols-5 gap-1.5">
+                            {[1, 2, 3, 4, 5].map((n) => {
+                              const active = backdropType === 'none' && customPanels.length === n;
+                              return (
+                                <button
+                                  key={n}
+                                  onClick={() => setBackdropSequenceCount(n)}
+                                  className={`py-2 rounded-xl font-semibold text-xs border transition cursor-pointer ${
+                                    active
+                                      ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e]'
+                                      : 'bg-white/[0.03] text-white/75 border-white/12 hover:bg-white/10'
+                                  }`}
+                                >
+                                  {n}
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
 
-                        {/* Colors for active backdrop */}
-                        <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+                        {/* Quick Order Presets */}
+                        <div className="flex flex-wrap gap-1.5">
+                          {(
+                            [
+                              ['Arch · Square · Arch', ['chiara-arch', 'square-panel', 'chiara-arch']],
+                              ['Arch · Ring · Arch', ['chiara-arch', 'ring', 'chiara-arch']],
+                              ['Wave · Arch · Square', ['wave-arch', 'chiara-arch', 'square-panel']],
+                              ['Arch · Shimmer · Arch', ['chiara-arch', 'shimmer-panel', 'chiara-arch']],
+                            ] as [string, ModularPanelKind[]][]
+                          ).map(([lbl, seq]) => (
+                            <button
+                              key={lbl}
+                              onClick={() => setBackdropSequencePreset(seq)}
+                              className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-[#d4af37]/20 border border-white/10 hover:border-[#d4af37]/45 text-[10px] text-white/80 cursor-pointer transition"
+                            >
+                              {lbl}
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* 2. Visual Left -> Right Stage Strip (Tap any slot to focus & edit!) */}
+                        {customPanels.length > 0 && (
                           <div className="space-y-1.5">
-                            <span className="block text-[11px] text-white/75 font-medium">
-                              {isThreeColorBackdrop ? 'Left Panel Color' : 'Frame Color'}
+                            <span className="block text-[10.5px] text-white/60">
+                              Tap a Piece to Edit (Left → Right)
                             </span>
-                            <div className="flex flex-wrap gap-1.5">
-                              {COLOR_SWATCHES.slice(0, 12).map((sw) => (
-                                <button
-                                  key={sw.hex}
-                                  onClick={() => setBackdrop({ backdropFrameColor: sw.hex })}
-                                  className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
-                                    backdropFrameColor === sw.hex ? 'border-white scale-115' : 'border-white/20'
-                                  }`}
-                                  style={{ backgroundColor: sw.hex }}
-                                />
-                              ))}
+                            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                              {customPanels.map((cp, idx) => {
+                                const isSel = selectedPanelId === cp.id;
+                                return (
+                                  <button
+                                    key={cp.id}
+                                    onClick={() => selectPanel(cp.id)}
+                                    className={`flex-1 min-w-[74px] p-2 rounded-xl border flex flex-col items-center gap-1 transition cursor-pointer ${
+                                      isSel
+                                        ? 'bg-[#d4af37]/20 border-[#d4af37] text-[#f7e7b4]'
+                                        : 'bg-white/[0.03] border-white/10 text-white/70 hover:bg-white/[0.07]'
+                                    }`}
+                                  >
+                                    <div className="flex items-center gap-1 text-[9.5px] font-bold">
+                                      <span>#{idx + 1}</span>
+                                      <span
+                                        className="w-2.5 h-2.5 rounded-full border border-white/40"
+                                        style={{ backgroundColor: cp.color }}
+                                      />
+                                    </div>
+                                    <BackdropMiniIcon id={cp.kind} />
+                                    <span className="text-[9.5px] truncate max-w-full">
+                                      {cp.kind === 'ring'
+                                        ? `${cp.height.toFixed(0)}ft`
+                                        : `${cp.width.toFixed(1)}×${cp.height.toFixed(0)}ft`}
+                                    </span>
+                                  </button>
+                                );
+                              })}
                             </div>
                           </div>
+                        )}
 
-                          <div className="space-y-1.5">
+                        {/* 3. Focused Single-Piece Editor */}
+                        {selectedPanel && (
+                          <div className="p-3.5 rounded-xl bg-white/[0.03] border border-[#d4af37]/35 space-y-3.5">
                             <div className="flex items-center justify-between">
-                              <span className="text-[11px] text-white/75 font-medium">
-                                {isThreeColorBackdrop ? 'Center Panel Color' : 'Panel / Sequin Color'}
+                              <span className="font-semibold text-[#f7e7b4] text-xs">
+                                Piece #{customPanels.findIndex((p) => p.id === selectedPanel.id) + 1} · {selectedPanel.label}
                               </span>
-                              {(backdropType === 'ring' ||
-                                backdropType === 'double-ring' ||
-                                backdropType === 'square-frame') && (
+                              <div className="flex items-center gap-1">
                                 <button
-                                  onClick={() => setBackdrop({ backdropInnerFill: !backdropInnerFill })}
-                                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer ${
-                                    backdropInnerFill ? 'bg-[#d4af37] text-[#08080c]' : 'bg-white/10 text-white/55'
+                                  onClick={() => duplicateCustomPanel(selectedPanel.id)}
+                                  title="Duplicate Piece"
+                                  className="p-1.5 rounded-lg bg-black/35 text-white/75 hover:text-[#f4df9e] cursor-pointer"
+                                >
+                                  <Copy className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={() => removeCustomPanel(selectedPanel.id)}
+                                  title="Remove Piece"
+                                  className="p-1.5 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/35 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Visual Shape Picker (no clunky dropdown!) */}
+                            <div>
+                              <span className="block text-[10px] text-white/55 mb-1.5">Shape</span>
+                              <div className="grid grid-cols-4 gap-1.5">
+                                {MODULAR_PANEL_CATALOG.map((opt) => {
+                                  const active = selectedPanel.kind === opt.kind;
+                                  return (
+                                    <button
+                                      key={opt.kind}
+                                      onClick={() => changeCustomPanelKind(selectedPanel.id, opt.kind)}
+                                      className={`py-1.5 px-1 rounded-lg border flex flex-col items-center gap-0.5 text-[9.5px] transition cursor-pointer ${
+                                        active
+                                          ? 'bg-[#d4af37]/25 border-[#d4af37] text-[#f7e7b4] font-semibold'
+                                          : 'bg-black/30 border-white/10 text-white/70 hover:bg-white/8'
+                                      }`}
+                                    >
+                                      <BackdropMiniIcon id={opt.kind} />
+                                      <span className="truncate max-w-full">{opt.label}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+
+                            {/* Size Sliders */}
+                            <div className="grid grid-cols-2 gap-3">
+                              {selectedPanel.kind !== 'ring' && (
+                                <div>
+                                  <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                                    <span>Width</span>
+                                    <span className="text-[#f4df9e]">{selectedPanel.width.toFixed(1)} ft</span>
+                                  </div>
+                                  <input
+                                    type="range"
+                                    min={2}
+                                    max={9}
+                                    step={0.2}
+                                    value={selectedPanel.width}
+                                    onChange={(e) =>
+                                      updateCustomPanel(selectedPanel.id, {
+                                        width: Number(e.target.value),
+                                      })
+                                    }
+                                    className="w-full"
+                                  />
+                                </div>
+                              )}
+                              <div>
+                                <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                                  <span>{selectedPanel.kind === 'ring' ? 'Ring Size' : 'Height'}</span>
+                                  <span className="text-[#f4df9e]">{selectedPanel.height.toFixed(1)} ft</span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={4}
+                                  max={10}
+                                  step={0.2}
+                                  value={selectedPanel.height}
+                                  onChange={(e) =>
+                                    updateCustomPanel(selectedPanel.id, {
+                                      height: Number(e.target.value),
+                                    })
+                                  }
+                                  className="w-full"
+                                />
+                              </div>
+                            </div>
+
+                            {/* Surface Finish + Colors */}
+                            <div className="grid grid-cols-3 gap-1.5">
+                              {(
+                                [
+                                  ['matte', 'Smooth'],
+                                  ['fluted', 'Fluted'],
+                                  ['metallic', 'Metallic'],
+                                ] as [PanelFinish, string][]
+                              ).map(([fn, lbl]) => (
+                                <button
+                                  key={fn}
+                                  onClick={() => updateCustomPanel(selectedPanel.id, { finish: fn })}
+                                  className={`py-1.5 rounded-lg text-[10.5px] border cursor-pointer ${
+                                    selectedPanel.finish === fn
+                                      ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e] font-semibold'
+                                      : 'bg-black/30 text-white/70 border-white/10'
                                   }`}
                                 >
-                                  {backdropInnerFill ? 'Filled' : 'Open'}
+                                  {lbl}
                                 </button>
-                              )}
+                              ))}
                             </div>
+
                             <div className="flex flex-wrap gap-1.5">
                               {COLOR_SWATCHES.slice(0, 14).map((sw) => (
                                 <button
                                   key={sw.hex}
-                                  onClick={() => setBackdrop({ backdropPanelColor: sw.hex })}
-                                  className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
-                                    backdropPanelColor === sw.hex ? 'border-white scale-115' : 'border-white/20'
+                                  onClick={() => updateCustomPanel(selectedPanel.id, { color: sw.hex })}
+                                  className={`w-5 h-5 rounded-full border cursor-pointer ${
+                                    selectedPanel.color === sw.hex
+                                      ? 'border-white scale-115 ring-1 ring-[#d4af37]'
+                                      : 'border-white/20'
                                   }`}
                                   style={{ backgroundColor: sw.hex }}
                                 />
                               ))}
                             </div>
-                          </div>
 
-                          {isThreeColorBackdrop && (
-                            <div className="space-y-1.5">
-                              <span className="block text-[11px] text-white/75 font-medium">
-                                Right Panel Color
+                            {/* Optional Fine Position (tucked cleanly out of the way!) */}
+                            <div className="pt-1 border-t border-white/8">
+                              <button
+                                onClick={() => setShowFinePos((v) => !v)}
+                                className="text-[10px] text-white/55 hover:text-[#f4df9e] cursor-pointer"
+                              >
+                                {showFinePos ? '▾ Hide Fine Position (X / Depth)' : '▸ Fine Position (X / Depth)'}
+                              </button>
+                              {showFinePos && (
+                                <div className="grid grid-cols-2 gap-3 mt-2">
+                                  <div>
+                                    <div className="flex justify-between text-[10px] text-white/60 mb-0.5">
+                                      <span>Left / Right</span>
+                                      <span>{selectedPanel.x.toFixed(1)} ft</span>
+                                    </div>
+                                    <input
+                                      type="range"
+                                      min={-stageWidth / 2 + 1}
+                                      max={stageWidth / 2 - 1}
+                                      step={0.2}
+                                      value={selectedPanel.x}
+                                      onChange={(e) =>
+                                        updateCustomPanel(selectedPanel.id, {
+                                          x: Number(e.target.value),
+                                        })
+                                      }
+                                      className="w-full"
+                                    />
+                                  </div>
+                                  <div>
+                                    <div className="flex justify-between text-[10px] text-white/60 mb-0.5">
+                                      <span>Front / Back</span>
+                                      <span>{selectedPanel.z.toFixed(2)} ft</span>
+                                    </div>
+                                    <input
+                                      type="range"
+                                      min={-0.6}
+                                      max={0.6}
+                                      step={0.05}
+                                      value={selectedPanel.z}
+                                      onChange={(e) =>
+                                        updateCustomPanel(selectedPanel.id, {
+                                          z: Number(e.target.value),
+                                        })
+                                      }
+                                      className="w-full"
+                                    />
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* ---------- SUB-TAB C: STAGE BACK CURTAIN ---------- */}
+                    {backdropSubTab === 'curtain' && (
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-2">
+                          {BACK_CURTAIN_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.id}
+                              onClick={() => setBackdrop({ backCurtainType: opt.id })}
+                              className={`p-3 rounded-xl text-left border transition cursor-pointer ${
+                                backCurtainType === opt.id
+                                  ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                  : 'bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/[0.07]'
+                              }`}
+                            >
+                              <div className="font-semibold text-xs">{opt.label}</div>
+                              <div className="text-[10px] text-white/45 mt-0.5">{opt.desc}</div>
+                            </button>
+                          ))}
+                        </div>
+
+                        {backCurtainType !== 'none' && (
+                          <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-3.5">
+                            <div>
+                              <span className="block text-[11px] text-white/75 font-medium mb-2">
+                                Curtain Color
                               </span>
-                              <div className="flex flex-wrap gap-1.5">
-                                {COLOR_SWATCHES.slice(0, 12).map((sw) => (
+                              <div className="flex flex-wrap gap-2">
+                                {COLOR_SWATCHES.slice(0, 14).map((sw) => (
                                   <button
                                     key={sw.hex}
-                                    onClick={() => setBackdrop({ backdropAccentColor: sw.hex })}
-                                    className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
-                                      backdropAccentColor === sw.hex
-                                        ? 'border-white scale-115'
+                                    onClick={() => setBackdrop({ backCurtainColor: sw.hex })}
+                                    className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
+                                      backCurtainColor === sw.hex
+                                        ? 'border-white scale-115 ring-1 ring-[#d4af37]'
                                         : 'border-white/20'
                                     }`}
                                     style={{ backgroundColor: sw.hex }}
@@ -859,403 +1457,49 @@ export const StudioSidebar: React.FC = () => {
                                 ))}
                               </div>
                             </div>
-                          )}
-                        </div>
 
-                        {/* Ring Fabric Drape */}
-                        {(backdropType === 'ring' || backdropType === 'double-ring') && (
-                          <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
-                            <div className="flex items-center justify-between">
-                              <span className="text-white/80 font-medium">Side Fabric Drape on Ring</span>
-                              <button
-                                onClick={() => setBackdrop({ ringDrapeEnabled: !ringDrapeEnabled })}
-                                className={`px-3 py-1 rounded-full text-[10px] font-semibold uppercase cursor-pointer ${
-                                  ringDrapeEnabled ? 'bg-[#d4af37] text-[#08080c]' : 'bg-white/10 text-white/50'
-                                }`}
-                              >
-                                {ringDrapeEnabled ? 'ON' : 'OFF'}
-                              </button>
-                            </div>
-                            {ringDrapeEnabled && (
-                              <div className="space-y-2.5">
-                                <div className="grid grid-cols-2 gap-1.5">
-                                  <button
-                                    onClick={() => setBackdrop({ ringDrapeStyle: 'flowing' })}
-                                    className={`py-1.5 px-2 rounded-lg text-[10.5px] font-medium border cursor-pointer ${
-                                      ringDrapeStyle === 'flowing'
-                                        ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
-                                        : 'bg-black/25 border-white/10 text-white/70'
-                                    }`}
-                                  >
-                                    Free Flowing
-                                  </button>
-                                  <button
-                                    onClick={() => setBackdrop({ ringDrapeStyle: 'clipped' })}
-                                    className={`py-1.5 px-2 rounded-lg text-[10.5px] font-medium border cursor-pointer ${
-                                      ringDrapeStyle === 'clipped'
-                                        ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
-                                        : 'bg-black/25 border-white/10 text-white/70'
-                                    }`}
-                                  >
-                                    Clipped to Side
-                                  </button>
-                                </div>
-                                <div className="flex flex-wrap gap-1.5">
-                                  {['#0c5c39', '#ffffff', '#f5b8d4', '#141418', '#991b1b', '#d4af37', '#1e3a8a'].map(
-                                    (hex) => (
-                                      <button
-                                        key={hex}
-                                        onClick={() => setBackdrop({ ringDrapeColor: hex })}
-                                        className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
-                                          ringDrapeColor === hex ? 'border-white scale-115' : 'border-white/25'
-                                        }`}
-                                        style={{ backgroundColor: hex }}
-                                      />
-                                    )
-                                  )}
+                            <div className="flex items-center justify-between pt-2.5 border-t border-white/8">
+                              <div>
+                                <div className="text-white/85 font-medium text-xs">LED Hang Lights</div>
+                                <div className="text-[10px] text-white/45">
+                                  Warm vertical fairy lights on curtain
                                 </div>
                               </div>
-                            )}
+                              <button
+                                onClick={() =>
+                                  setBackdrop({ fairyLightsEnabled: !fairyLightsEnabled })
+                                }
+                                className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold uppercase cursor-pointer ${
+                                  fairyLightsEnabled
+                                    ? 'bg-[#d4af37] text-[#08080c]'
+                                    : 'bg-white/10 text-white/50'
+                                }`}
+                              >
+                                {fairyLightsEnabled ? 'ON' : 'OFF'}
+                              </button>
+                            </div>
+
+                            <div>
+                              <div className="flex justify-between text-[10.5px] text-white/65 mb-1">
+                                <span>Curtain Height</span>
+                                <span className="text-[#f4df9e] font-semibold">{backCurtainHeight} ft</span>
+                              </div>
+                              <input
+                                type="range"
+                                min={8}
+                                max={14}
+                                step={0.5}
+                                value={backCurtainHeight}
+                                onChange={(e) =>
+                                  setBackdrop({ backCurtainHeight: Number(e.target.value) })
+                                }
+                                className="w-full"
+                              />
+                            </div>
                           </div>
                         )}
-                      </>
+                      </div>
                     )}
-
-                    {/* Ordered Multi-Piece Backdrop Builder (1–5 pieces in left-to-right order!) */}
-                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-[#d4af37]/35 space-y-3">
-                      <div>
-                        <span className="block text-[#f4df9e] font-semibold">
-                          Custom Ordered Backdrop (1–5 Pieces)
-                        </span>
-                        <span className="text-[10px] text-white/50">
-                          Pick how many pieces & choose each slot in order (e.g. Arch · Ring · Arch)
-                        </span>
-                      </div>
-
-                      {/* How Many Pieces (1 to 5) */}
-                      <div>
-                        <span className="block text-[10px] text-white/60 mb-1.5">
-                          How Many Backdrop Pieces?
-                        </span>
-                        <div className="grid grid-cols-5 gap-1.5">
-                          {[1, 2, 3, 4, 5].map((n) => {
-                            const active = backdropType === 'none' && customPanels.length === n;
-                            return (
-                              <button
-                                key={n}
-                                onClick={() => setBackdropSequenceCount(n)}
-                                className={`py-1.5 rounded-lg font-semibold text-xs border transition cursor-pointer ${
-                                  active
-                                    ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e]'
-                                    : 'bg-black/30 text-white/75 border-white/12 hover:bg-white/10'
-                                }`}
-                              >
-                                {n}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Quick Sequence Combos */}
-                      <div className="flex flex-wrap gap-1.5">
-                        {(
-                          [
-                            ['Arch · Square · Arch', ['chiara-arch', 'square-panel', 'chiara-arch']],
-                            ['Arch · Ring · Arch', ['chiara-arch', 'ring', 'chiara-arch']],
-                            ['Wave · Arch · Square', ['wave-arch', 'chiara-arch', 'square-panel']],
-                            ['Arch · Shimmer · Arch', ['chiara-arch', 'shimmer-panel', 'chiara-arch']],
-                          ] as [string, ModularPanelKind[]][]
-                        ).map(([lbl, seq]) => (
-                          <button
-                            key={lbl}
-                            onClick={() => setBackdropSequencePreset(seq)}
-                            className="px-2 py-1 rounded-lg bg-black/35 hover:bg-[#d4af37]/20 border border-white/12 hover:border-[#d4af37]/50 text-[10px] text-white/80 cursor-pointer transition"
-                          >
-                            {lbl}
-                          </button>
-                        ))}
-                      </div>
-
-                      {/* Ordered Slots (Left -> Right) */}
-                      {customPanels.length > 0 && (
-                        <div className="space-y-1.5">
-                          <span className="block text-[10px] text-white/55">
-                            Left → Right Order (tap a piece to resize or recolor)
-                          </span>
-                          {customPanels.map((cp, idx) => {
-                            const isSel = selectedPanelId === cp.id;
-                            return (
-                              <div
-                                key={cp.id}
-                                onClick={() => selectPanel(cp.id)}
-                                className={`p-2 rounded-xl border transition cursor-pointer space-y-2 ${
-                                  isSel
-                                    ? 'bg-[#d4af37]/15 border-[#d4af37]/55'
-                                    : 'bg-black/25 border-white/10 hover:bg-white/[0.05]'
-                                }`}
-                              >
-                                <div className="flex items-center justify-between gap-2">
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <span className="text-[10px] font-bold text-[#d4af37] w-4">
-                                      #{idx + 1}
-                                    </span>
-                                    <span
-                                      className="w-3 h-3 rounded-full border border-white/30 shrink-0"
-                                      style={{ backgroundColor: cp.color }}
-                                    />
-                                    <select
-                                      value={cp.kind}
-                                      onClick={(e) => e.stopPropagation()}
-                                      onChange={(e) =>
-                                        changeCustomPanelKind(
-                                          cp.id,
-                                          e.target.value as ModularPanelKind
-                                        )
-                                      }
-                                      className="bg-black/60 border border-white/15 rounded-md px-1.5 py-0.5 text-[11px] text-[#f5efe6] outline-none focus:border-[#d4af37] cursor-pointer"
-                                    >
-                                      {MODULAR_PANEL_CATALOG.map((opt) => (
-                                        <option key={opt.kind} value={opt.kind}>
-                                          {opt.label}
-                                        </option>
-                                      ))}
-                                    </select>
-                                  </div>
-                                  <div className="flex items-center gap-1 shrink-0">
-                                    <span className="text-[10px] text-white/50">
-                                      {cp.kind === 'ring'
-                                        ? `${cp.height.toFixed(0)}ft`
-                                        : `${cp.width.toFixed(1)}×${cp.height.toFixed(1)}ft`}
-                                    </span>
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        removeCustomPanel(cp.id);
-                                      }}
-                                      className="p-1 text-white/35 hover:text-red-400 cursor-pointer"
-                                    >
-                                      <Trash2 className="w-3 h-3" />
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {/* Contextual Selected Piece Inspector */}
-                      {selectedPanel && (
-                        <div className="p-3 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/40 space-y-2.5">
-                          <div className="flex items-center justify-between">
-                            <span className="font-semibold text-[#f7e7b4] text-[11px]">
-                              Edit: {selectedPanel.label}
-                            </span>
-                            <div className="flex items-center gap-1">
-                              <button
-                                onClick={() => duplicateCustomPanel(selectedPanel.id)}
-                                title="Duplicate Piece"
-                                className="p-1 rounded-md bg-black/35 text-white/75 hover:text-[#f4df9e] cursor-pointer"
-                              >
-                                <Copy className="w-3 h-3" />
-                              </button>
-                              <button
-                                onClick={() => removeCustomPanel(selectedPanel.id)}
-                                title="Remove Piece"
-                                className="p-1 rounded-md bg-red-500/20 text-red-300 hover:bg-red-500/35 cursor-pointer"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2.5">
-                            {selectedPanel.kind !== 'ring' && (
-                              <div>
-                                <div className="flex justify-between text-[10px] text-white/65 mb-0.5">
-                                  <span>Width</span>
-                                  <span>{selectedPanel.width.toFixed(1)} ft</span>
-                                </div>
-                                <input
-                                  type="range"
-                                  min={2}
-                                  max={9}
-                                  step={0.2}
-                                  value={selectedPanel.width}
-                                  onChange={(e) =>
-                                    updateCustomPanel(selectedPanel.id, {
-                                      width: Number(e.target.value),
-                                    })
-                                  }
-                                  className="w-full"
-                                />
-                              </div>
-                            )}
-                            <div>
-                              <div className="flex justify-between text-[10px] text-white/65 mb-0.5">
-                                <span>{selectedPanel.kind === 'ring' ? 'Ring Size' : 'Height'}</span>
-                                <span>{selectedPanel.height.toFixed(1)} ft</span>
-                              </div>
-                              <input
-                                type="range"
-                                min={4}
-                                max={10}
-                                step={0.2}
-                                value={selectedPanel.height}
-                                onChange={(e) =>
-                                  updateCustomPanel(selectedPanel.id, {
-                                    height: Number(e.target.value),
-                                  })
-                                }
-                                className="w-full"
-                              />
-                            </div>
-                            <div>
-                              <div className="flex justify-between text-[10px] text-white/65 mb-0.5">
-                                <span>Fine X</span>
-                                <span>{selectedPanel.x.toFixed(1)} ft</span>
-                              </div>
-                              <input
-                                type="range"
-                                min={-stageWidth / 2 + 1}
-                                max={stageWidth / 2 - 1}
-                                step={0.2}
-                                value={selectedPanel.x}
-                                onChange={(e) =>
-                                  updateCustomPanel(selectedPanel.id, {
-                                    x: Number(e.target.value),
-                                  })
-                                }
-                                className="w-full"
-                              />
-                            </div>
-                            <div>
-                              <div className="flex justify-between text-[10px] text-white/65 mb-0.5">
-                                <span>Front / Back</span>
-                                <span>{selectedPanel.z.toFixed(2)} ft</span>
-                              </div>
-                              <input
-                                type="range"
-                                min={-0.6}
-                                max={0.6}
-                                step={0.05}
-                                value={selectedPanel.z}
-                                onChange={(e) =>
-                                  updateCustomPanel(selectedPanel.id, {
-                                    z: Number(e.target.value),
-                                  })
-                                }
-                                className="w-full"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-3 gap-1">
-                            {(
-                              [
-                                ['matte', 'Smooth'],
-                                ['fluted', 'Fluted'],
-                                ['metallic', 'Metallic'],
-                              ] as [PanelFinish, string][]
-                            ).map(([fn, lbl]) => (
-                              <button
-                                key={fn}
-                                onClick={() => updateCustomPanel(selectedPanel.id, { finish: fn })}
-                                className={`py-1 rounded-lg text-[10px] border cursor-pointer ${
-                                  selectedPanel.finish === fn
-                                    ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e] font-semibold'
-                                    : 'bg-black/35 text-white/70 border-white/10'
-                                }`}
-                              >
-                                {lbl}
-                              </button>
-                            ))}
-                          </div>
-
-                          <div className="flex flex-wrap gap-1.5">
-                            {COLOR_SWATCHES.slice(0, 12).map((sw) => (
-                              <button
-                                key={sw.hex}
-                                onClick={() => updateCustomPanel(selectedPanel.id, { color: sw.hex })}
-                                className={`w-5 h-5 rounded-full border cursor-pointer ${
-                                  selectedPanel.color === sw.hex
-                                    ? 'border-white scale-115'
-                                    : 'border-white/20'
-                                }`}
-                                style={{ backgroundColor: sw.hex }}
-                              />
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Stage Back Curtain */}
-                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-[#d4af37]/25 space-y-3">
-                      <span className="block text-[#f4df9e] font-semibold">Stage Back Curtain</span>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        {BACK_CURTAIN_OPTIONS.map((opt) => (
-                          <button
-                            key={opt.id}
-                            onClick={() => setBackdrop({ backCurtainType: opt.id })}
-                            className={`p-2 rounded-xl text-left border transition cursor-pointer ${
-                              backCurtainType === opt.id
-                                ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
-                                : 'bg-black/25 border-white/10 text-white/75 hover:bg-white/[0.06]'
-                            }`}
-                          >
-                            <div className="font-semibold text-[11px]">{opt.label}</div>
-                            <div className="text-[9.5px] text-white/45">{opt.desc}</div>
-                          </button>
-                        ))}
-                      </div>
-
-                      {backCurtainType !== 'none' && (
-                        <>
-                          <div className="flex flex-wrap gap-1.5">
-                            {COLOR_SWATCHES.slice(0, 14).map((sw) => (
-                              <button
-                                key={sw.hex}
-                                onClick={() => setBackdrop({ backCurtainColor: sw.hex })}
-                                className={`w-5 h-5 rounded-full border cursor-pointer ${
-                                  backCurtainColor === sw.hex
-                                    ? 'border-white scale-115 ring-1 ring-[#d4af37]'
-                                    : 'border-white/20'
-                                }`}
-                                style={{ backgroundColor: sw.hex }}
-                              />
-                            ))}
-                          </div>
-                          <div className="flex items-center justify-between pt-2 border-t border-white/8">
-                            <span className="text-white/80 font-medium text-[11px]">LED Hang Lights</span>
-                            <button
-                              onClick={() => setBackdrop({ fairyLightsEnabled: !fairyLightsEnabled })}
-                              className={`px-3 py-1 rounded-full text-[10px] font-semibold uppercase cursor-pointer ${
-                                fairyLightsEnabled ? 'bg-[#d4af37] text-[#08080c]' : 'bg-white/10 text-white/50'
-                              }`}
-                            >
-                              {fairyLightsEnabled ? 'ON' : 'OFF'}
-                            </button>
-                          </div>
-                          <div>
-                            <div className="flex justify-between text-[10px] text-white/65 mb-1">
-                              <span>Curtain Height</span>
-                              <span className="text-[#f4df9e]">{backCurtainHeight} ft</span>
-                            </div>
-                            <input
-                              type="range"
-                              min={8}
-                              max={14}
-                              step={0.5}
-                              value={backCurtainHeight}
-                              onChange={(e) => setBackdrop({ backCurtainHeight: Number(e.target.value) })}
-                              className="w-full"
-                            />
-                          </div>
-                        </>
-                      )}
-                    </div>
                   </div>
                 )}
 

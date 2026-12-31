@@ -254,40 +254,52 @@ const BACK_CURTAIN_OPTIONS: { id: BackCurtainType; label: string; desc: string }
   { id: 'satin-shimmer', label: 'Satin Shimmer', desc: 'Metallic sheen' },
 ];
 
+type PropCatId = 'plinths-cake' | 'florals' | 'lighting' | 'kids' | 'seating';
+
+const PROP_CATEGORIES: { id: PropCatId; label: string; emoji: string }[] = [
+  { id: 'plinths-cake', label: 'Plinths & Cake', emoji: '🎂' },
+  { id: 'florals', label: 'Florals', emoji: '🌸' },
+  { id: 'lighting', label: 'Lighting & Candles', emoji: '🕯️' },
+  { id: 'kids', label: 'Kids & Statement', emoji: '🧸' },
+  { id: 'seating', label: 'Seating & Decor', emoji: '🛋️' },
+];
+
 const PROP_CATALOG: {
   type: PropType;
   label: string;
   desc: string;
   emoji: string;
-  cat: 'stands' | 'florals' | 'kids' | 'seating';
+  cat: PropCatId;
 }[] = [
-  // Tables & Stands
-  { type: 'plinth', label: 'Fluted Plinth', desc: 'Cylinder display stand', emoji: '🏛️', cat: 'stands' },
-  { type: 'acrylic-plinth', label: 'Clear Acrylic Plinth', desc: 'Glass & gold pedestal', emoji: '🧊', cat: 'stands' },
-  { type: 'cake', label: '3-Tier Cake', desc: 'Auto-stacks on plinths', emoji: '🎂', cat: 'stands' },
-  { type: 'cake-stand', label: 'Dessert Stand', desc: '2-tier macaron stand', emoji: '🧁', cat: 'stands' },
-  { type: 'dessert-cart', label: 'Candy / Dessert Cart', desc: 'Awning cart on wheels', emoji: '🛒', cat: 'stands' },
-  { type: 'champagne-tower', label: 'Champagne Tower', desc: 'Lit coupe glass tower', emoji: '🥂', cat: 'stands' },
+  // Plinths & Cake
+  { type: 'plinth', label: 'Fluted Plinth', desc: 'Cylinder display stand', emoji: '🏛️', cat: 'plinths-cake' },
+  { type: 'acrylic-plinth', label: 'Clear Acrylic Plinth', desc: 'Glass pedestal w/ roses', emoji: '🧊', cat: 'plinths-cake' },
+  { type: 'cake', label: '3-Tier Cake', desc: 'Auto-stacks on plinths', emoji: '🎂', cat: 'plinths-cake' },
+  { type: 'cake-stand', label: 'Dessert Stand', desc: 'Macarons & cupcakes', emoji: '🧁', cat: 'plinths-cake' },
+  { type: 'dessert-cart', label: 'Candy / Dessert Cart', desc: 'Awning cart & jars', emoji: '🛒', cat: 'plinths-cake' },
+  { type: 'champagne-tower', label: 'Champagne Tower', desc: 'Vintage coupe pyramid', emoji: '🥂', cat: 'plinths-cake' },
 
-  // Florals & Lights
-  { type: 'floral-urn', label: 'Floral Column Stand', desc: 'Tall gold flower urn', emoji: '💐', cat: 'florals' },
+  // Florals
+  { type: 'floral-urn', label: 'Floral Column Stand', desc: 'Tall gold rose stand', emoji: '💐', cat: 'florals' },
   { type: 'floral-meadow', label: 'Floor Floral Meadow', desc: 'Lush ground rose runner', emoji: '🌸', cat: 'florals' },
-  { type: 'pampas-vase', label: 'Pampas Grass Urn', desc: 'Boho ceramic & plumes', emoji: '🌾', cat: 'florals' },
-  { type: 'candle-cluster', label: 'Glass Pillar Candles', desc: 'Trio glowing hurricanes', emoji: '🕯️', cat: 'florals' },
-  { type: 'lantern-set', label: 'Gold Floor Lanterns', desc: 'Candlelit lantern pair', emoji: '🏮', cat: 'florals' },
-  { type: 'spotlight', label: 'Floor Uplight', desc: 'Stage accent beam', emoji: '🔦', cat: 'florals' },
+  { type: 'pampas-vase', label: 'Pampas Grass Urn', desc: 'Amphora & plumes', emoji: '🌾', cat: 'florals' },
+
+  // Lighting & Candles
+  { type: 'candle-cluster', label: 'Glass Pillar Candles', desc: '5 glowing hurricanes', emoji: '🕯️', cat: 'lighting' },
+  { type: 'lantern-set', label: 'Gold Floor Lanterns', desc: 'Moroccan dome pair', emoji: '🏮', cat: 'lighting' },
+  { type: 'crescent-lamp', label: 'Glowing Moon Lamp', desc: 'Crescent w/ star charms', emoji: '🌙', cat: 'lighting' },
+  { type: 'spotlight', label: 'Floor Uplight', desc: 'Stage accent beam', emoji: '🔦', cat: 'lighting' },
 
   // Kids & Statement
   { type: 'marquee', label: 'Marquee Number', desc: '3D lit Edison letters', emoji: '✨', cat: 'kids' },
   { type: 'teddy-bear', label: 'Giant Plush Teddy', desc: 'Seated 1st-bday bear', emoji: '🧸', cat: 'kids' },
   { type: 'butterfly-wing', label: 'Butterfly Wing', desc: 'Laser-cut giant wing', emoji: '🦋', cat: 'kids' },
-  { type: 'crescent-lamp', label: 'Glowing Moon Lamp', desc: 'LED crescent floor lamp', emoji: '🌙', cat: 'kids' },
-  { type: 'gift-stack', label: 'Luxury Gift Boxes', desc: 'Ribbon-wrapped stack', emoji: '🎁', cat: 'kids' },
 
-  // Seating & Signs
-  { type: 'sofa', label: 'Velvet Loveseat', desc: 'VIP tufted stage sofa', emoji: '🛋️', cat: 'seating' },
-  { type: 'peacock-chair', label: 'Boho Peacock Chair', desc: 'Rattan throne chair', emoji: '🪑', cat: 'seating' },
-  { type: 'welcome-easel', label: 'Welcome Sign Easel', desc: 'Gold A-frame & arch', emoji: '🖼️', cat: 'seating' },
+  // Seating & Decor
+  { type: 'sofa', label: 'Velvet Loveseat', desc: 'Scallop tufted sofa', emoji: '🛋️', cat: 'seating' },
+  { type: 'peacock-chair', label: 'Boho Peacock Chair', desc: 'Woven rattan throne', emoji: '🪑', cat: 'seating' },
+  { type: 'welcome-easel', label: 'Welcome Sign Easel', desc: 'Gold A-frame & florals', emoji: '🖼️', cat: 'seating' },
+  { type: 'gift-stack', label: 'Luxury Gift Boxes', desc: 'Ribbon & 3D satin bow', emoji: '🎁', cat: 'seating' },
 ];
 
 const BUILDER_STEPS = [
@@ -305,7 +317,9 @@ export const StudioSidebar: React.FC = () => {
   const [themeFilter, setThemeFilter] = useState<'all' | 'kids' | 'milestone' | 'ceremony'>('all');
   const [backdropSubTab, setBackdropSubTab] = useState<'templates' | 'custom' | 'curtain'>('templates');
   const [balloonSubTab, setBalloonSubTab] = useState<'colors' | 'shape' | 'stickers'>('colors');
-  const [propCategory, setPropCategory] = useState<'all' | 'stands' | 'florals' | 'kids' | 'seating'>('all');
+  const [propSubTab, setPropSubTab] = useState<'browse' | 'stage'>('browse');
+  const [propCategory, setPropCategory] = useState<'all' | PropCatId>('all');
+  const [propSearch, setPropSearch] = useState('');
   const [showFinePos, setShowFinePos] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoSummary, setPhotoSummary] = useState<string | null>(null);
@@ -446,6 +460,13 @@ export const StudioSidebar: React.FC = () => {
 
   const selectedProp = props.find((p) => p.id === selectedPropId) || null;
   const selectedPanel = customPanels.find((p) => p.id === selectedPanelId) || null;
+
+  // When a prop is clicked in 3D while on Step 5, jump straight to the On Stage editor tab
+  useEffect(() => {
+    if (studioMode === 'builder' && builderStep === 4 && selectedPropId) {
+      setPropSubTab('stage');
+    }
+  }, [selectedPropId]);
   const filteredPresets = EVENT_PRESETS.filter((p) => {
     if (themeFilter === 'all') return true;
     const text = `${p.name} ${p.category}`.toLowerCase();
@@ -2438,265 +2459,384 @@ export const StudioSidebar: React.FC = () => {
                   </div>
                 )}
 
-                {/* ==================== STEP 5: STAGE PROPS (VISUAL CATEGORIZED BROWSER) ==================== */}
+                {/* ==================== STEP 5: STAGE PROPS (CLASSIFIED 2-TAB STUDIO) ==================== */}
                 {builderStep === 4 && (
-                  <div className="space-y-4">
-                    {/* Quick Category Filter Pills */}
-                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                      {(
-                        [
-                          ['all', `All (${PROP_CATALOG.length})`],
-                          ['stands', 'Tables & Stands'],
-                          ['florals', 'Florals & Lights'],
-                          ['kids', 'Kids & Statement'],
-                          ['seating', 'Seating & Signs'],
-                        ] as const
-                      ).map(([catId, label]) => (
-                        <button
-                          key={catId}
-                          onClick={() => setPropCategory(catId)}
-                          className={`px-2.5 py-1.5 rounded-full text-[10.5px] font-medium border shrink-0 transition cursor-pointer ${
-                            propCategory === catId
-                              ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e] font-semibold'
-                              : 'bg-white/[0.04] text-white/70 border-white/10 hover:text-white'
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      ))}
+                  <div className="space-y-3.5">
+                    {/* Clean 2-Tab Sub-Switcher: Browse Library vs Edit On-Stage Props */}
+                    <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+                      <button
+                        onClick={() => setPropSubTab('browse')}
+                        className={`py-2 px-2 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                          propSubTab === 'browse'
+                            ? 'bg-[#d4af37] text-[#08080c] shadow'
+                            : 'text-white/70 hover:text-white'
+                        }`}
+                      >
+                        + Add Props ({PROP_CATALOG.length})
+                      </button>
+                      <button
+                        onClick={() => setPropSubTab('stage')}
+                        className={`py-2 px-2 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                          propSubTab === 'stage'
+                            ? 'bg-[#d4af37] text-[#08080c] shadow'
+                            : 'text-white/70 hover:text-white'
+                        }`}
+                      >
+                        On Stage ({props.length})
+                      </button>
                     </div>
 
-                    {/* Visual 2-Column Prop Cards */}
-                    <div className="grid grid-cols-2 gap-2">
-                      {PROP_CATALOG.filter(
-                        (item) => propCategory === 'all' || item.cat === propCategory
-                      ).map((item) => (
-                        <button
-                          key={item.type}
-                          onClick={() => addProp(item.type)}
-                          className="group flex items-start gap-2.5 p-2.5 rounded-xl bg-white/[0.03] hover:bg-[#d4af37]/15 border border-white/10 hover:border-[#d4af37]/50 text-left transition cursor-pointer"
-                        >
-                          <div className="w-8 h-8 rounded-lg bg-black/35 border border-white/10 flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition">
-                            {item.emoji}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-[11px] font-semibold text-white/90 truncate">
-                              {item.label}
-                            </div>
-                            <div className="text-[9.5px] text-white/45 leading-tight truncate mt-0.5">
-                              {item.desc}
-                            </div>
-                          </div>
-                          <Plus className="w-3.5 h-3.5 text-[#d4af37] shrink-0 mt-0.5" />
-                        </button>
-                      ))}
-                    </div>
+                    {/* TAB 1: CLASSIFIED PROP LIBRARY BROWSER */}
+                    {propSubTab === 'browse' && (
+                      <div className="space-y-3">
+                        {/* Quick Search Input */}
+                        <input
+                          type="text"
+                          value={propSearch}
+                          onChange={(e) => setPropSearch(e.target.value)}
+                          placeholder="Search props (cake, sofa, teddy, lantern...)"
+                          className="w-full px-3 py-2 rounded-xl bg-black/45 border border-white/12 text-[11.5px] text-white placeholder:text-white/35 focus:border-[#d4af37] outline-none"
+                        />
 
-                    {/* Selected Prop Quick Editor */}
-                    {selectedProp && (
-                      <div className="p-3.5 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/40 space-y-3">
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-[#f7e7b4]">{selectedProp.label}</span>
-                          <div className="flex items-center gap-1">
+                        {/* Classification Filter Pills */}
+                        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                          <button
+                            onClick={() => setPropCategory('all')}
+                            className={`px-2.5 py-1.5 rounded-full text-[10.5px] font-medium border shrink-0 transition cursor-pointer ${
+                              propCategory === 'all'
+                                ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e] font-semibold'
+                                : 'bg-white/[0.04] text-white/70 border-white/10 hover:text-white'
+                            }`}
+                          >
+                            All
+                          </button>
+                          {PROP_CATEGORIES.map((cat) => (
                             <button
-                              onClick={() => duplicateProp(selectedProp.id)}
-                              title="Duplicate"
-                              className="p-1.5 rounded-lg bg-black/35 text-white/75 hover:text-[#f4df9e] cursor-pointer"
-                            >
-                              <Copy className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => removeProp(selectedProp.id)}
-                              title="Delete"
-                              className="p-1.5 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/35 cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* 1-Tap Quick Placement Shortcuts */}
-                        <div className="grid grid-cols-5 gap-1">
-                          {(
-                            [
-                              ['Left', { x: -4.2 }],
-                              ['Center', { x: 0 }],
-                              ['Right', { x: 4.2 }],
-                              ['Front', { z: 2.6 }],
-                              ['Back', { z: 0.4 }],
-                            ] as [string, Partial<typeof selectedProp>][]
-                          ).map(([lbl, patch]) => (
-                            <button
-                              key={lbl}
-                              onClick={() => updateProp(selectedProp.id, patch)}
-                              className="py-1 rounded-lg bg-black/35 hover:bg-[#d4af37]/25 border border-white/10 text-[9.5px] text-white/80 cursor-pointer"
-                            >
-                              {lbl}
-                            </button>
-                          ))}
-                        </div>
-
-                        {selectedProp.type === 'plinth' && (
-                          <div className="grid grid-cols-4 gap-1">
-                            {(
-                              [
-                                ['fluted', 'Fluted'],
-                                ['smooth', 'Smooth'],
-                                ['wood-bark', 'Wood'],
-                                ['velvet', 'Velvet'],
-                              ] as [PlinthStyle, string][]
-                            ).map(([st, lbl]) => (
-                              <button
-                                key={st}
-                                onClick={() => updateProp(selectedProp.id, { plinthStyle: st })}
-                                className={`py-1 rounded-lg text-[10px] border cursor-pointer ${
-                                  (selectedProp.plinthStyle || 'fluted') === st
-                                    ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e] font-semibold'
-                                    : 'bg-black/35 text-white/70 border-white/10'
-                                }`}
-                              >
-                                {lbl}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-
-                        {selectedProp.type === 'marquee' && (
-                          <input
-                            type="text"
-                            maxLength={4}
-                            value={selectedProp.text || '1'}
-                            onChange={(e) =>
-                              updateProp(selectedProp.id, { text: e.target.value.toUpperCase() })
-                            }
-                            placeholder="Number / Text (e.g. 25, ONE)"
-                            className="w-full px-3 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs text-white outline-none focus:border-[#d4af37]"
-                          />
-                        )}
-
-                        <div className="grid grid-cols-2 gap-3">
-                          <div>
-                            <div className="flex justify-between text-[10px] text-white/65 mb-1">
-                              <span>Left / Right</span>
-                              <span>{selectedProp.x.toFixed(1)} ft</span>
-                            </div>
-                            <input
-                              type="range"
-                              min={-stageWidth / 2 + 1}
-                              max={stageWidth / 2 - 1}
-                              step={0.2}
-                              value={selectedProp.x}
-                              onChange={(e) => updateProp(selectedProp.id, { x: Number(e.target.value) })}
-                              className="w-full"
-                            />
-                          </div>
-                          <div>
-                            <div className="flex justify-between text-[10px] text-white/65 mb-1">
-                              <span>Back / Front</span>
-                              <span>{selectedProp.z.toFixed(1)} ft</span>
-                            </div>
-                            <input
-                              type="range"
-                              min={-stageDepth / 2 + 1}
-                              max={stageDepth / 2 - 1}
-                              step={0.2}
-                              value={selectedProp.z}
-                              onChange={(e) => updateProp(selectedProp.id, { z: Number(e.target.value) })}
-                              className="w-full"
-                            />
-                          </div>
-                          <div>
-                            <div className="flex justify-between text-[10px] text-white/65 mb-1">
-                              <span>Rotate</span>
-                              <span>{selectedProp.rotationY}°</span>
-                            </div>
-                            <input
-                              type="range"
-                              min={-180}
-                              max={180}
-                              step={5}
-                              value={selectedProp.rotationY}
-                              onChange={(e) =>
-                                updateProp(selectedProp.id, { rotationY: Number(e.target.value) })
-                              }
-                              className="w-full"
-                            />
-                          </div>
-                          <div>
-                            <div className="flex justify-between text-[10px] text-white/65 mb-1">
-                              <span>Scale</span>
-                              <span>{Math.round(selectedProp.scale * 100)}%</span>
-                            </div>
-                            <input
-                              type="range"
-                              min={0.55}
-                              max={1.6}
-                              step={0.05}
-                              value={selectedProp.scale}
-                              onChange={(e) =>
-                                updateProp(selectedProp.id, { scale: Number(e.target.value) })
-                              }
-                              className="w-full"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap gap-1.5">
-                          {COLOR_SWATCHES.slice(0, 10).map((sw) => (
-                            <button
-                              key={sw.hex}
-                              onClick={() => updateProp(selectedProp.id, { color: sw.hex })}
-                              className={`w-5 h-5 rounded-full border cursor-pointer ${
-                                selectedProp.color === sw.hex ? 'border-white scale-115' : 'border-white/20'
+                              key={cat.id}
+                              onClick={() => setPropCategory(cat.id)}
+                              className={`px-2.5 py-1.5 rounded-full text-[10.5px] font-medium border shrink-0 transition cursor-pointer ${
+                                propCategory === cat.id
+                                  ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e] font-semibold'
+                                  : 'bg-white/[0.04] text-white/70 border-white/10 hover:text-white'
                               }`}
-                              style={{ backgroundColor: sw.hex }}
-                            />
+                            >
+                              {cat.emoji} {cat.label}
+                            </button>
                           ))}
                         </div>
+
+                        {/* Grouped by Classification (when All & no search) or Filtered Grid */}
+                        {(() => {
+                          const q = propSearch.trim().toLowerCase();
+                          const renderCard = (item: (typeof PROP_CATALOG)[number]) => (
+                            <button
+                              key={item.type}
+                              onClick={() => {
+                                addProp(item.type);
+                                setPropSubTab('stage');
+                              }}
+                              className="group flex items-start gap-2 p-2.5 rounded-xl bg-white/[0.03] hover:bg-[#d4af37]/15 border border-white/10 hover:border-[#d4af37]/50 text-left transition cursor-pointer"
+                            >
+                              <div className="w-8 h-8 rounded-lg bg-black/35 border border-white/10 flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition">
+                                {item.emoji}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="text-[11px] font-semibold text-white/90 truncate">
+                                  {item.label}
+                                </div>
+                                <div className="text-[9.5px] text-white/45 leading-tight truncate mt-0.5">
+                                  {item.desc}
+                                </div>
+                              </div>
+                              <Plus className="w-3.5 h-3.5 text-[#d4af37] shrink-0 mt-0.5" />
+                            </button>
+                          );
+
+                          if (propCategory === 'all' && !q) {
+                            return (
+                              <div className="space-y-3.5">
+                                {PROP_CATEGORIES.map((cat) => {
+                                  const items = PROP_CATALOG.filter((i) => i.cat === cat.id);
+                                  return (
+                                    <div key={cat.id} className="space-y-1.5">
+                                      <div className="flex items-center justify-between px-0.5">
+                                        <span className="text-[10px] uppercase tracking-wider font-semibold text-[#f4df9e]/85">
+                                          {cat.emoji} {cat.label}
+                                        </span>
+                                        <span className="text-[9.5px] text-white/35">
+                                          {items.length} items
+                                        </span>
+                                      </div>
+                                      <div className="grid grid-cols-2 gap-1.5">
+                                        {items.map(renderCard)}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            );
+                          }
+
+                          const filtered = PROP_CATALOG.filter((item) => {
+                            const matchCat = propCategory === 'all' || item.cat === propCategory;
+                            const matchQ =
+                              !q ||
+                              item.label.toLowerCase().includes(q) ||
+                              item.desc.toLowerCase().includes(q);
+                            return matchCat && matchQ;
+                          });
+
+                          if (filtered.length === 0) {
+                            return (
+                              <div className="p-4 rounded-xl bg-white/[0.02] border border-dashed border-white/12 text-center text-[11px] text-white/45">
+                                No props match &ldquo;{propSearch}&rdquo;.
+                              </div>
+                            );
+                          }
+
+                          return <div className="grid grid-cols-2 gap-1.5">{filtered.map(renderCard)}</div>;
+                        })()}
                       </div>
                     )}
 
-                    <div>
-                      <span className="block text-white/60 text-[11px] mb-2">
-                        On Stage ({props.length} items — tap any prop to edit)
-                      </span>
-                      {props.length === 0 ? (
-                        <div className="p-4 rounded-xl bg-white/[0.02] border border-dashed border-white/12 text-center text-[11px] text-white/45">
-                          Stage is empty — tap any prop above to place it on stage.
-                        </div>
-                      ) : (
-                        <div className="space-y-1.5">
-                          {props.map((p) => (
-                            <div
-                              key={p.id}
-                              onClick={() => selectProp(p.id)}
-                              className={`flex items-center justify-between px-3 py-2 rounded-xl border transition cursor-pointer ${
-                                selectedPropId === p.id
-                                  ? 'bg-[#d4af37]/15 border-[#d4af37]/50 text-[#f7e7b4]'
-                                  : 'bg-white/[0.02] border-white/8 text-white/75 hover:bg-white/[0.06]'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className="w-2.5 h-2.5 rounded-full border border-white/30"
-                                  style={{ backgroundColor: p.color }}
-                                />
-                                <span className="text-[11px]">{p.label}</span>
-                              </div>
+                    {/* TAB 2: ON-STAGE PROPS & INSTANT EDITOR */}
+                    {propSubTab === 'stage' && (
+                      <div className="space-y-3.5">
+                        {/* Active Props Horizontal Strip + Quick Add Button */}
+                        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                          <button
+                            onClick={() => setPropSubTab('browse')}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#d4af37]/18 hover:bg-[#d4af37]/28 border border-[#d4af37]/50 text-[#f7e7b4] text-[10.5px] font-semibold shrink-0 cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Add More</span>
+                          </button>
+                          {props.map((p) => {
+                            const catItem = PROP_CATALOG.find((c) => c.type === p.type);
+                            const isSel = selectedPropId === p.id;
+                            return (
                               <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  removeProp(p.id);
-                                }}
-                                className="text-white/35 hover:text-red-400 cursor-pointer"
+                                key={p.id}
+                                onClick={() => selectProp(p.id)}
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10.5px] shrink-0 transition cursor-pointer ${
+                                  isSel
+                                    ? 'bg-[#d4af37]/22 border-[#d4af37]/70 text-[#f7e7b4] font-semibold'
+                                    : 'bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/[0.07]'
+                                }`}
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>{catItem?.emoji ?? '✨'}</span>
+                                <span className="max-w-[96px] truncate">{p.label}</span>
                               </button>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
-                      )}
-                    </div>
+
+                        {props.length === 0 ? (
+                          <div className="p-5 rounded-xl bg-white/[0.02] border border-dashed border-white/12 text-center space-y-2">
+                            <div className="text-[11px] text-white/50">
+                              No props on stage yet.
+                            </div>
+                            <button
+                              onClick={() => setPropSubTab('browse')}
+                              className="px-3.5 py-1.5 rounded-lg bg-[#d4af37] text-[#08080c] text-[11px] font-semibold cursor-pointer"
+                            >
+                              Browse 20 Props
+                            </button>
+                          </div>
+                        ) : !selectedProp ? (
+                          <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 text-center text-[11px] text-white/60">
+                            Tap any prop above (or click it in 3D) to move, resize, or change its color.
+                          </div>
+                        ) : (
+                          <div className="p-3.5 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/40 space-y-3">
+                            <div className="flex items-center justify-between">
+                              <span className="font-semibold text-[#f7e7b4]">
+                                {PROP_CATALOG.find((c) => c.type === selectedProp.type)?.emoji}{' '}
+                                {selectedProp.label}
+                              </span>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  onClick={() => duplicateProp(selectedProp.id)}
+                                  title="Duplicate"
+                                  className="p-1.5 rounded-lg bg-black/35 text-white/75 hover:text-[#f4df9e] cursor-pointer"
+                                >
+                                  <Copy className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={() => removeProp(selectedProp.id)}
+                                  title="Delete"
+                                  className="p-1.5 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/35 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* 1-Tap Quick Placement Shortcuts */}
+                            <div>
+                              <span className="block text-[9.5px] text-white/50 mb-1">
+                                Quick Placement
+                              </span>
+                              <div className="grid grid-cols-5 gap-1">
+                                {(
+                                  [
+                                    ['Left', { x: -4.2 }],
+                                    ['Center', { x: 0 }],
+                                    ['Right', { x: 4.2 }],
+                                    ['Front', { z: 2.6 }],
+                                    ['Back', { z: 0.4 }],
+                                  ] as [string, Partial<typeof selectedProp>][]
+                                ).map(([lbl, patch]) => (
+                                  <button
+                                    key={lbl}
+                                    onClick={() => updateProp(selectedProp.id, patch)}
+                                    className="py-1 rounded-lg bg-black/35 hover:bg-[#d4af37]/25 border border-white/10 text-[9.5px] text-white/85 cursor-pointer"
+                                  >
+                                    {lbl}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            {selectedProp.type === 'plinth' && (
+                              <div className="grid grid-cols-4 gap-1">
+                                {(
+                                  [
+                                    ['fluted', 'Fluted'],
+                                    ['smooth', 'Smooth'],
+                                    ['wood-bark', 'Wood'],
+                                    ['velvet', 'Velvet'],
+                                  ] as [PlinthStyle, string][]
+                                ).map(([st, lbl]) => (
+                                  <button
+                                    key={st}
+                                    onClick={() => updateProp(selectedProp.id, { plinthStyle: st })}
+                                    className={`py-1 rounded-lg text-[10px] border cursor-pointer ${
+                                      (selectedProp.plinthStyle || 'fluted') === st
+                                        ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e] font-semibold'
+                                        : 'bg-black/35 text-white/70 border-white/10'
+                                    }`}
+                                  >
+                                    {lbl}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+
+                            {selectedProp.type === 'marquee' && (
+                              <input
+                                type="text"
+                                maxLength={4}
+                                value={selectedProp.text || '1'}
+                                onChange={(e) =>
+                                  updateProp(selectedProp.id, { text: e.target.value.toUpperCase() })
+                                }
+                                placeholder="Number / Text (e.g. 25, ONE)"
+                                className="w-full px-3 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs text-white outline-none focus:border-[#d4af37]"
+                              />
+                            )}
+
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                                  <span>Left / Right</span>
+                                  <span>{selectedProp.x.toFixed(1)} ft</span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={-stageWidth / 2 + 1}
+                                  max={stageWidth / 2 - 1}
+                                  step={0.2}
+                                  value={selectedProp.x}
+                                  onChange={(e) =>
+                                    updateProp(selectedProp.id, { x: Number(e.target.value) })
+                                  }
+                                  className="w-full"
+                                />
+                              </div>
+                              <div>
+                                <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                                  <span>Back / Front</span>
+                                  <span>{selectedProp.z.toFixed(1)} ft</span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={-stageDepth / 2 + 1}
+                                  max={stageDepth / 2 - 1}
+                                  step={0.2}
+                                  value={selectedProp.z}
+                                  onChange={(e) =>
+                                    updateProp(selectedProp.id, { z: Number(e.target.value) })
+                                  }
+                                  className="w-full"
+                                />
+                              </div>
+                              <div>
+                                <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                                  <span>Rotate</span>
+                                  <span>{selectedProp.rotationY}°</span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={-180}
+                                  max={180}
+                                  step={5}
+                                  value={selectedProp.rotationY}
+                                  onChange={(e) =>
+                                    updateProp(selectedProp.id, { rotationY: Number(e.target.value) })
+                                  }
+                                  className="w-full"
+                                />
+                              </div>
+                              <div>
+                                <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                                  <span>Scale</span>
+                                  <span>{Math.round(selectedProp.scale * 100)}%</span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={0.55}
+                                  max={1.6}
+                                  step={0.05}
+                                  value={selectedProp.scale}
+                                  onChange={(e) =>
+                                    updateProp(selectedProp.id, { scale: Number(e.target.value) })
+                                  }
+                                  className="w-full"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex flex-wrap gap-1.5">
+                                {COLOR_SWATCHES.slice(0, 10).map((sw) => (
+                                  <button
+                                    key={sw.hex}
+                                    onClick={() => updateProp(selectedProp.id, { color: sw.hex })}
+                                    className={`w-5 h-5 rounded-full border cursor-pointer ${
+                                      selectedProp.color === sw.hex
+                                        ? 'border-white scale-115'
+                                        : 'border-white/20'
+                                    }`}
+                                    style={{ backgroundColor: sw.hex }}
+                                  />
+                                ))}
+                              </div>
+                              <label className="text-[10px] text-[#f4df9e] cursor-pointer flex items-center gap-1 shrink-0">
+                                <input
+                                  type="color"
+                                  value={selectedProp.color}
+                                  onChange={(e) =>
+                                    updateProp(selectedProp.id, { color: e.target.value })
+                                  }
+                                  className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
+                                />
+                              </label>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
 

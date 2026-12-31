@@ -143,9 +143,17 @@ const LightingRig: React.FC<{ env: VenueEnvironment; time: TimeOfDay }> = ({ env
         environmentIntensity={isDay ? 0.85 : isEvening ? 0.42 : 0.18}
       />
 
-      {/* Starry night sky for Outdoor Night */}
-      {isOutdoor && isNight && (
-        <Stars radius={85} depth={35} count={1400} factor={3.2} saturation={0.1} fade speed={0.4} />
+      {/* Starry night sky for Outdoor Evening (faint) & Night */}
+      {isOutdoor && (isNight || isEvening) && (
+        <Stars
+          radius={95}
+          depth={30}
+          count={isNight ? 1500 : 380}
+          factor={isNight ? 3.2 : 2.1}
+          saturation={0.15}
+          fade
+          speed={0.35}
+        />
       )}
     </>
   );

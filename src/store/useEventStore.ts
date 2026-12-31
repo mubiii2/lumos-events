@@ -524,7 +524,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     patch: {
       eventTitle: 'Fairy Butterfly Garden',
       venueEnvironment: 'outdoor',
-      timeOfDay: 'day',
+      timeOfDay: 'evening',
       stageWidth: 18,
       stageDepth: 10,
       stageHeight: 0.5,
@@ -787,7 +787,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     patch: {
       eventTitle: 'Pastel Dream Chiara 3rd',
       venueEnvironment: 'outdoor',
-      timeOfDay: 'day',
+      timeOfDay: 'evening',
       stageWidth: 16,
       stageDepth: 10,
       stageHeight: 1.25,
@@ -904,7 +904,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     patch: {
       eventTitle: 'Jungle Safari Adventure',
       venueEnvironment: 'outdoor',
-      timeOfDay: 'day',
+      timeOfDay: 'evening',
       stageWidth: 16,
       stageDepth: 10,
       stageHeight: 1.25,
@@ -1015,7 +1015,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     patch: {
       eventTitle: 'Mermaid Under the Sea',
       venueEnvironment: 'indoor',
-      timeOfDay: 'day',
+      timeOfDay: 'evening',
       stageWidth: 16,
       stageDepth: 10,
       stageHeight: 1.25,
@@ -1138,7 +1138,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     patch: {
       eventTitle: 'Lavender Butterfly Garden',
       venueEnvironment: 'outdoor',
-      timeOfDay: 'day',
+      timeOfDay: 'evening',
       stageWidth: 16,
       stageDepth: 10,
       stageHeight: 1.0,
@@ -1200,7 +1200,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     patch: {
       eventTitle: 'Kerala Noolukettu Blessing',
       venueEnvironment: 'indoor',
-      timeOfDay: 'day',
+      timeOfDay: 'evening',
       stageWidth: 16,
       stageDepth: 10,
       stageHeight: 1.25,
@@ -1383,7 +1383,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     patch: {
       eventTitle: 'Golden Milestone 25th',
       venueEnvironment: 'indoor',
-      timeOfDay: 'night',
+      timeOfDay: 'evening',
       stageWidth: 16,
       stageDepth: 10,
       stageHeight: 1.5,
@@ -1439,7 +1439,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     patch: {
       eventTitle: 'Midnight VIP Shimmer',
       venueEnvironment: 'indoor',
-      timeOfDay: 'night',
+      timeOfDay: 'evening',
       stageWidth: 18,
       stageDepth: 11,
       stageHeight: 1.5,
@@ -1846,7 +1846,7 @@ export const useEventStore = create<EventState>((set) => ({
       studioMode: 'builder',
       builderStep: 0,
       venueEnvironment: 'indoor',
-      timeOfDay: 'day',
+      timeOfDay: 'evening',
       stageWidth: 16,
       stageDepth: 10,
       stageHeight: 1.25,

@@ -435,7 +435,7 @@ export async function analyzeReferencePhotoTo3D(file: File): Promise<PhotoAnalys
   const patch: Partial<EventState> = {
     eventTitle: `Matched: ${file.name.replace(/\.[^.]+$/, '').slice(0, 22)}`,
     venueEnvironment,
-    timeOfDay,
+    timeOfDay: 'evening',
     stageWidth: 16,
     stageDepth: 10,
     stageHeight: venueEnvironment === 'outdoor' ? 0.6 : 1.25,

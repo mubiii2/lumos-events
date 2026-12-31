@@ -12,16 +12,17 @@ import {
   getGrassPBRMaps,
   getCheckeredVinylTexture,
 } from './proceduralTextures';
+import { OutdoorVenue3D } from './OutdoorVenue3D';
 
 function getScenePalette(env: VenueEnvironment, time: TimeOfDay) {
   if (env === 'outdoor') {
     if (time === 'day') {
-      return { bg: '#8ec5e8', fog: '#b5d8ef' };
+      return { bg: '#92c5eb', fog: '#cde3f3' };
     }
     if (time === 'evening') {
-      return { bg: '#2c1e2f', fog: '#4a2e38' };
+      return { bg: '#261d30', fog: '#5b3c49' };
     }
-    return { bg: '#070b18', fog: '#0b1224' };
+    return { bg: '#060a16', fog: '#0d162c' };
   }
 
   // Indoor room keeps the exact same architecture/paint; only sky/fog matches dimmed ambiance
@@ -157,111 +158,6 @@ function useStageMaterialConfig(finish: StageFinish): {
   }, [finish]);
 }
 
-/** Outdoor overhead café festoon string lights (warm glow in Evening & Night) */
-const OutdoorStringLights: React.FC<{ lit: boolean }> = ({ lit }) => {
-  const rowsZ = [-4, 6, 16];
-  const halfSpan = 20;
-  const polesX = [-halfSpan, halfSpan];
-
-  return (
-    <group>
-      {/* Slender dark-bronze garden light poles on left & right edges */}
-      {polesX.map((px) =>
-        rowsZ.map((rz) => (
-          <mesh key={`${px}-${rz}`} position={[px, 6.2, rz]} castShadow>
-            <cylinderGeometry args={[0.1, 0.13, 12.4, 8]} />
-            <meshStandardMaterial color="#1f1c19" roughness={0.65} metalness={0.4} />
-          </mesh>
-        ))
-      )}
-
-      {/* Catenary string light strands spanning overhead */}
-      {rowsZ.map((rz) => {
-        const bulbs = 13;
-        return (
-          <group key={`strand-${rz}`}>
-            {Array.from({ length: bulbs }).map((_, i) => {
-              const t = i / (bulbs - 1);
-              const x = -halfSpan + t * halfSpan * 2;
-              const sag = Math.sin(t * Math.PI) * 1.65;
-              const y = 12.1 - sag;
-              return (
-                <mesh key={i} position={[x, y, rz]}>
-                  <sphereGeometry args={[0.13, 8, 8]} />
-                  <meshStandardMaterial
-                    color={lit ? '#fff7d6' : '#d6d2c8'}
-                    emissive={lit ? '#ffca66' : '#000000'}
-                    emissiveIntensity={lit ? 3.2 : 0}
-                    toneMapped={false}
-                  />
-                </mesh>
-              );
-            })}
-          </group>
-        );
-      })}
-    </group>
-  );
-};
-
-/** Distant manicured garden hedges & subtle trees framing the Outdoor lawn */
-const OutdoorGardenFrame: React.FC = () => {
-  const leafColor = '#2d6831';
-  const hedgeColor = '#245828';
-
-  const treeSpots: [number, number, number][] = [
-    [-34, -22, 1.2],
-    [-18, -28, 1.05],
-    [0, -30, 1.15],
-    [18, -28, 1.0],
-    [34, -22, 1.25],
-    [-36, -4, 1.1],
-    [36, -4, 1.15],
-    [-36, 14, 1.0],
-    [36, 14, 1.05],
-  ];
-
-  return (
-    <group>
-      {/* Distant low garden hedge boundary */}
-      <mesh position={[0, 1.6, -24]} receiveShadow>
-        <boxGeometry args={[76, 3.2, 1.8]} />
-        <meshStandardMaterial color={hedgeColor} roughness={0.95} />
-      </mesh>
-      <mesh position={[-34, 1.5, 4]} receiveShadow>
-        <boxGeometry args={[1.8, 3.0, 58]} />
-        <meshStandardMaterial color={hedgeColor} roughness={0.95} />
-      </mesh>
-      <mesh position={[34, 1.5, 4]} receiveShadow>
-        <boxGeometry args={[1.8, 3.0, 58]} />
-        <meshStandardMaterial color={hedgeColor} roughness={0.95} />
-      </mesh>
-
-      {/* Soft distant garden trees */}
-      {treeSpots.map(([tx, tz, sc], idx) => (
-        <group key={idx} position={[tx, 0, tz]} scale={sc}>
-          <mesh position={[0, 4.2, 0]} castShadow>
-            <cylinderGeometry args={[0.32, 0.5, 8.4, 8]} />
-            <meshStandardMaterial color="#3d2c1e" roughness={0.92} />
-          </mesh>
-          <mesh position={[0, 9.2, 0]} castShadow>
-            <dodecahedronGeometry args={[3.4, 1]} />
-            <meshStandardMaterial color={leafColor} roughness={0.9} />
-          </mesh>
-          <mesh position={[-1.9, 8.1, 0.8]}>
-            <dodecahedronGeometry args={[2.3, 1]} />
-            <meshStandardMaterial color={leafColor} roughness={0.9} />
-          </mesh>
-          <mesh position={[1.9, 8.3, -0.6]}>
-            <dodecahedronGeometry args={[2.4, 1]} />
-            <meshStandardMaterial color={leafColor} roughness={0.9} />
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
-};
-
 export const VenueStage: React.FC = () => {
   const stageWidth = useEventStore((s) => s.stageWidth);
   const stageDepth = useEventStore((s) => s.stageDepth);
@@ -284,7 +180,7 @@ export const VenueStage: React.FC = () => {
   return (
     <group>
       <color attach="background" args={[palette.bg]} />
-      <fog attach="fog" args={[palette.fog, 48, 115]} />
+      <fog attach="fog" args={[palette.fog, venueEnvironment === 'outdoor' ? 56 : 48, 128]} />
 
       {/* ==================== FLOOR (CONSTANT MATERIAL — ONLY LIGHTING CHANGES!) ==================== */}
       <mesh
@@ -300,7 +196,7 @@ export const VenueStage: React.FC = () => {
         {venueEnvironment === 'outdoor' ? (
           <meshStandardMaterial
             key="outdoor-lawn"
-            color="#d8f0cf"
+            color="#a6c794"
             map={outdoorGrass.map}
             normalMap={outdoorGrass.normalMap}
             normalScale={grassNormalScale}
@@ -342,12 +238,13 @@ export const VenueStage: React.FC = () => {
         </group>
       )}
 
-      {/* ==================== OUTDOOR GARDEN LAWN ENVIRONMENT ==================== */}
+      {/* ==================== LUXURY OUTDOOR ESTATE GARDEN VENUE ==================== */}
       {venueEnvironment === 'outdoor' && (
-        <group>
-          <OutdoorGardenFrame />
-          <OutdoorStringLights lit={timeOfDay === 'evening' || timeOfDay === 'night'} />
-        </group>
+        <OutdoorVenue3D
+          timeOfDay={timeOfDay}
+          stageWidth={stageWidth}
+          stageDepth={stageDepth}
+        />
       )}
 
       {/* ==================== CUSTOMIZABLE STAGE + CARPET ==================== */}

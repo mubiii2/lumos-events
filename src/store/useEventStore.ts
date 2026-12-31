@@ -1610,7 +1610,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     patch: {
       eventTitle: 'Midnight VIP Shimmer',
       venueEnvironment: 'indoor',
-      timeOfDay: 'evening',
+      timeOfDay: 'night',
       stageWidth: 18,
       stageDepth: 11,
       stageHeight: 1.5,

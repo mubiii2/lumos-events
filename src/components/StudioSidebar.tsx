@@ -28,7 +28,8 @@ import {
   BackCurtainType,
   ModularPanelKind,
   PanelFinish,
-  BalloonFinish,
+  BalloonSlotType,
+  BalloonSizeMix,
   BalloonFullness,
   BalloonLayout,
   BalloonAttachmentType,
@@ -235,6 +236,17 @@ const BackdropMiniIcon: React.FC<{ id: BackdropType | ModularPanelKind }> = ({ i
   }
 };
 
+const BALLOON_TYPE_OPTIONS: { id: BalloonSlotType; label: string; badge: string }[] = [
+  { id: 'matte', label: 'Matte', badge: '●' },
+  { id: 'pearl', label: 'Pearl', badge: '◐' },
+  { id: 'chrome', label: 'Chrome', badge: '◈' },
+  { id: 'transparent', label: 'Clear Bobo', badge: '○' },
+  { id: 'confetti', label: 'Confetti', badge: '◌' },
+  { id: 'foil-orb', label: '4D Foil Orb', badge: '◉' },
+  { id: 'foil-star', label: 'Foil Star', badge: '★' },
+  { id: 'foil-heart', label: 'Foil Heart', badge: '♥' },
+];
+
 const BACK_CURTAIN_OPTIONS: { id: BackCurtainType; label: string; desc: string }[] = [
   { id: 'none', label: 'No Curtain', desc: 'Open background' },
   { id: 'pleated-sheer', label: 'Pleated Sheer', desc: 'Airy soft voile' },
@@ -268,6 +280,7 @@ export const StudioSidebar: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [themeFilter, setThemeFilter] = useState<'all' | 'kids' | 'milestone' | 'ceremony'>('all');
   const [backdropSubTab, setBackdropSubTab] = useState<'templates' | 'custom' | 'curtain'>('templates');
+  const [balloonSubTab, setBalloonSubTab] = useState<'colors' | 'shape' | 'stickers'>('colors');
   const [showFinePos, setShowFinePos] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoSummary, setPhotoSummary] = useState<string | null>(null);
@@ -364,14 +377,25 @@ export const StudioSidebar: React.FC = () => {
   const balloonsEnabled = useEventStore((s) => s.balloonsEnabled);
   const balloonColorCount = useEventStore((s) => s.balloonColorCount);
   const balloonColors = useEventStore((s) => s.balloonColors);
+  const balloonSlotTypes = useEventStore((s) => s.balloonSlotTypes);
   const balloonFullness = useEventStore((s) => s.balloonFullness);
-  const balloonFinish = useEventStore((s) => s.balloonFinish);
   const balloonLayout = useEventStore((s) => s.balloonLayout);
+  const garlandStart = useEventStore((s) => s.garlandStart);
+  const garlandEnd = useEventStore((s) => s.garlandEnd);
+  const garlandShift = useEventStore((s) => s.garlandShift);
+  const garlandSpread = useEventStore((s) => s.garlandSpread);
+  const balloonSizeMix = useEventStore((s) => s.balloonSizeMix);
+  const balloonClusters = useEventStore((s) => s.balloonClusters);
   const balloonAttachments = useEventStore((s) => s.balloonAttachments);
   const attachmentColor = useEventStore((s) => s.attachmentColor);
   const setBalloons = useEventStore((s) => s.setBalloons);
   const toggleBalloonAttachment = useEventStore((s) => s.toggleBalloonAttachment);
   const setBalloonColorAt = useEventStore((s) => s.setBalloonColorAt);
+  const setBalloonSlotTypeAt = useEventStore((s) => s.setBalloonSlotTypeAt);
+  const addBalloonCluster = useEventStore((s) => s.addBalloonCluster);
+  const updateBalloonCluster = useEventStore((s) => s.updateBalloonCluster);
+  const removeBalloonCluster = useEventStore((s) => s.removeBalloonCluster);
+  const resetGarlandShape = useEventStore((s) => s.resetGarlandShape);
 
   // Props
   const props = useEventStore((s) => s.props);
@@ -1715,11 +1739,13 @@ export const StudioSidebar: React.FC = () => {
 
                 {/* ==================== STEP 4: BALLOONS & ATTACHMENTS ==================== */}
                 {builderStep === 3 && (
-                  <div className="space-y-5">
-                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10">
                       <div>
                         <div className="font-semibold text-white">Organic Balloon Garland</div>
-                        <div className="text-[10px] text-white/50">Auto-fits your active backdrop</div>
+                        <div className="text-[10px] text-white/50">
+                          Per-color types, foil, clear & custom shape
+                        </div>
                       </div>
                       <button
                         onClick={() => setBalloons({ balloonsEnabled: !balloonsEnabled })}
@@ -1733,62 +1759,564 @@ export const StudioSidebar: React.FC = () => {
 
                     {balloonsEnabled && (
                       <>
-                        <div>
-                          <span className="block text-white/80 font-medium mb-2">
-                            How Many Balloon Colors?
-                          </span>
-                          <div className="grid grid-cols-5 gap-1.5">
-                            {[1, 2, 3, 4, 5].map((n) => (
-                              <button
-                                key={n}
-                                onClick={() => setBalloons({ balloonColorCount: n })}
-                                className={`py-2 rounded-xl font-semibold text-xs border transition cursor-pointer ${
-                                  balloonColorCount === n
-                                    ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e]'
-                                    : 'bg-white/[0.03] text-white/75 border-white/10 hover:bg-white/[0.08]'
-                                }`}
-                              >
-                                {n}
-                              </button>
-                            ))}
-                          </div>
+                        {/* Clean 3-Tab Sub-Switcher */}
+                        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+                          {(
+                            [
+                              ['colors', 'Colors & Types'],
+                              ['shape', `Shape & Custom${balloonClusters.length ? ` (${balloonClusters.length})` : ''}`],
+                              ['stickers', `3D Stickers${balloonAttachments.length ? ` (${balloonAttachments.length})` : ''}`],
+                            ] as const
+                          ).map(([tabId, label]) => (
+                            <button
+                              key={tabId}
+                              onClick={() => setBalloonSubTab(tabId)}
+                              className={`py-2 px-1.5 rounded-lg text-[10.5px] font-semibold transition cursor-pointer truncate ${
+                                balloonSubTab === tabId
+                                  ? 'bg-[#d4af37] text-[#08080c] shadow'
+                                  : 'text-white/65 hover:text-white'
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          ))}
                         </div>
 
-                        <div className="space-y-2">
-                          {Array.from({ length: balloonColorCount }).map((_, idx) => {
-                            const currentHex = balloonColors[idx] || '#d4af37';
-                            return (
-                              <div
-                                key={idx}
-                                className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-2"
-                              >
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <span
-                                      className="w-4 h-4 rounded-full border border-white/40"
-                                      style={{ backgroundColor: currentHex }}
-                                    />
-                                    <span className="text-[11px] font-medium text-white/85">
-                                      Color {idx + 1}
-                                    </span>
+                        {/* TAB 1: COLORS & PER-COLOR BALLOON TYPES */}
+                        {balloonSubTab === 'colors' && (
+                          <div className="space-y-3.5">
+                            <div>
+                              <span className="block text-white/80 font-medium mb-1.5">
+                                How Many Balloon Colors?
+                              </span>
+                              <div className="grid grid-cols-5 gap-1.5">
+                                {[1, 2, 3, 4, 5].map((n) => (
+                                  <button
+                                    key={n}
+                                    onClick={() => setBalloons({ balloonColorCount: n })}
+                                    className={`py-2 rounded-xl font-semibold text-xs border transition cursor-pointer ${
+                                      balloonColorCount === n
+                                        ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e]'
+                                        : 'bg-white/[0.03] text-white/75 border-white/10 hover:bg-white/[0.08]'
+                                    }`}
+                                  >
+                                    {n}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Individual Color + Type Cards */}
+                            <div className="space-y-2.5">
+                              {Array.from({ length: balloonColorCount }).map((_, idx) => {
+                                const currentHex = balloonColors[idx] || '#d4af37';
+                                const currentType: BalloonSlotType = balloonSlotTypes[idx] || 'matte';
+                                return (
+                                  <div
+                                    key={idx}
+                                    className="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5"
+                                  >
+                                    <div className="flex items-center justify-between">
+                                      <div className="flex items-center gap-2">
+                                        <span
+                                          className="w-4 h-4 rounded-full border border-white/40"
+                                          style={{
+                                            backgroundColor:
+                                              currentType === 'transparent' || currentType === 'confetti'
+                                                ? 'rgba(255,255,255,0.2)'
+                                                : currentHex,
+                                          }}
+                                        />
+                                        <span className="text-[11px] font-semibold text-white/90">
+                                          Color {idx + 1}
+                                        </span>
+                                        <span className="text-[9.5px] px-1.5 py-0.5 rounded-md bg-[#d4af37]/15 text-[#f4df9e] capitalize">
+                                          {BALLOON_TYPE_OPTIONS.find((o) => o.id === currentType)?.label}
+                                        </span>
+                                      </div>
+                                      <label className="text-[10px] text-[#f4df9e] cursor-pointer flex items-center gap-1">
+                                        <span>Custom</span>
+                                        <input
+                                          type="color"
+                                          value={currentHex}
+                                          onChange={(e) => setBalloonColorAt(idx, e.target.value)}
+                                          className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
+                                        />
+                                      </label>
+                                    </div>
+
+                                    {/* Color Swatches */}
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {COLOR_SWATCHES.slice(0, 12).map((sw) => (
+                                        <button
+                                          key={sw.hex}
+                                          onClick={() => setBalloonColorAt(idx, sw.hex)}
+                                          className={`w-5 h-5 rounded-full border cursor-pointer ${
+                                            currentHex.toLowerCase() === sw.hex.toLowerCase()
+                                              ? 'border-white scale-115 ring-1 ring-[#d4af37]'
+                                              : 'border-white/20'
+                                          }`}
+                                          style={{ backgroundColor: sw.hex }}
+                                        />
+                                      ))}
+                                    </div>
+
+                                    {/* Per-Color Balloon Type Picker */}
+                                    <div>
+                                      <span className="block text-[9.5px] text-white/45 mb-1">
+                                        Balloon Type for Color {idx + 1}
+                                      </span>
+                                      <div className="grid grid-cols-4 gap-1">
+                                        {BALLOON_TYPE_OPTIONS.map((opt) => {
+                                          const active = currentType === opt.id;
+                                          return (
+                                            <button
+                                              key={opt.id}
+                                              onClick={() => setBalloonSlotTypeAt(idx, opt.id)}
+                                              className={`py-1 px-1 rounded-lg text-[9.5px] font-medium border transition cursor-pointer truncate ${
+                                                active
+                                                  ? 'bg-[#d4af37]/22 border-[#d4af37]/65 text-[#f7e7b4]'
+                                                  : 'bg-black/25 border-white/10 text-white/65 hover:bg-white/[0.07]'
+                                              }`}
+                                              title={opt.label}
+                                            >
+                                              {opt.badge} {opt.label}
+                                            </button>
+                                          );
+                                        })}
+                                      </div>
+                                    </div>
                                   </div>
-                                  <label className="text-[10px] text-[#f4df9e] cursor-pointer flex items-center gap-1">
-                                    <span>Custom</span>
-                                    <input
-                                      type="color"
-                                      value={currentHex}
-                                      onChange={(e) => setBalloonColorAt(idx, e.target.value)}
-                                      className="w-5 h-5 rounded cursor-pointer bg-transparent border-0"
-                                    />
-                                  </label>
+                                );
+                              })}
+                            </div>
+
+                            {/* Quick Combos */}
+                            <div>
+                              <span className="block text-[10px] text-white/50 mb-1.5">
+                                Quick Color Combos
+                              </span>
+                              <div className="flex flex-wrap gap-1.5">
+                                {CURATED_BALLOON_PALETTES.map((pal) => (
+                                  <button
+                                    key={pal.name}
+                                    onClick={() =>
+                                      setBalloons({
+                                        balloonColorCount: pal.count,
+                                        balloonColors: pal.colors,
+                                      })
+                                    }
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-[#d4af37]/15 border border-white/10 text-[10px] text-white/80 cursor-pointer"
+                                  >
+                                    <span className="flex -space-x-1">
+                                      {pal.colors.slice(0, pal.count).map((c, i) => (
+                                        <span
+                                          key={i}
+                                          className="w-2.5 h-2.5 rounded-full border border-black/50"
+                                          style={{ backgroundColor: c }}
+                                        />
+                                      ))}
+                                    </span>
+                                    <span>{pal.name}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* TAB 2: GARLAND SHAPE, CUSTOM FREEDOM & FLOATING CLUSTERS */}
+                        {balloonSubTab === 'shape' && (
+                          <div className="space-y-4">
+                            <div>
+                              <span className="block text-white/80 font-medium mb-2">Base Garland Shape</span>
+                              <div className="grid grid-cols-2 gap-1.5">
+                                {(
+                                  [
+                                    ['asymmetric-arch', 'Asymmetric Sweep'],
+                                    [
+                                      'full-360',
+                                      backdropType === 'ring' || backdropType === 'double-ring'
+                                        ? 'Full 360° Ring'
+                                        : backdropType === 'hex-arch'
+                                        ? 'Full 360° Hexagon'
+                                        : 'Full Frame Wrap',
+                                    ],
+                                    ['full-arch', 'Full Framing Arch'],
+                                    ['crescent-half', 'Half-Moon Crescent'],
+                                    [
+                                      'top-crown',
+                                      backdropType === 'ring' ||
+                                      backdropType === 'double-ring' ||
+                                      backdropType === 'chiara-triple' ||
+                                      backdropType === 'hex-arch'
+                                        ? 'Curved Top Crown'
+                                        : 'Top Header Cloud',
+                                    ],
+                                    ['opposite-clusters', 'Diagonal Clusters'],
+                                    ['left-cascade', 'Left Cascade'],
+                                    ['right-cascade', 'Right Cascade'],
+                                    ['double-pillars', 'Twin Pillars'],
+                                  ] as [BalloonLayout, string][]
+                                ).map(([id, label]) => (
+                                  <button
+                                    key={id}
+                                    onClick={() => setBalloons({ balloonLayout: id })}
+                                    className={`py-2 px-2.5 rounded-xl text-[11px] font-medium border transition cursor-pointer ${
+                                      balloonLayout === id
+                                        ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                        : 'bg-white/[0.03] border-white/10 text-white/70 hover:bg-white/[0.07]'
+                                    }`}
+                                  >
+                                    {label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Fullness + Size Mix */}
+                            <div className="grid grid-cols-2 gap-2.5">
+                              <div>
+                                <span className="block text-[10.5px] text-white/70 font-medium mb-1.5">
+                                  Fullness
+                                </span>
+                                <div className="grid grid-cols-2 gap-1">
+                                  {(
+                                    [
+                                      ['minimal', 'Minimal'],
+                                      ['classic', 'Classic'],
+                                      ['lush', 'Lush'],
+                                      ['grand', 'Grand'],
+                                    ] as [BalloonFullness, string][]
+                                  ).map(([id, lbl]) => (
+                                    <button
+                                      key={id}
+                                      onClick={() => setBalloons({ balloonFullness: id })}
+                                      className={`py-1.5 rounded-lg text-[10px] border cursor-pointer ${
+                                        balloonFullness === id
+                                          ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                          : 'bg-white/[0.03] border-white/10 text-white/70'
+                                      }`}
+                                    >
+                                      {lbl}
+                                    </button>
+                                  ))}
                                 </div>
+                              </div>
+                              <div>
+                                <span className="block text-[10.5px] text-white/70 font-medium mb-1.5">
+                                  Balloon Size Style
+                                </span>
+                                <div className="grid grid-cols-1 gap-1">
+                                  {(
+                                    [
+                                      ['uniform', 'Neat & Uniform'],
+                                      ['organic', 'Organic Mix'],
+                                      ['jumbo', 'Jumbo Statement'],
+                                    ] as [BalloonSizeMix, string][]
+                                  ).map(([id, lbl]) => (
+                                    <button
+                                      key={id}
+                                      onClick={() => setBalloons({ balloonSizeMix: id })}
+                                      className={`py-1 rounded-lg text-[10px] border cursor-pointer ${
+                                        balloonSizeMix === id
+                                          ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                          : 'bg-white/[0.03] border-white/10 text-white/70'
+                                      }`}
+                                    >
+                                      {lbl}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Easy Custom Garland Sculpting Sliders */}
+                            <div className="p-3.5 rounded-xl bg-white/[0.03] border border-[#d4af37]/25 space-y-2.5">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-semibold text-[#f4df9e]">
+                                  Freely Sculpt Garland
+                                </span>
+                                {(garlandStart !== 0 ||
+                                  garlandEnd !== 1 ||
+                                  garlandShift !== 0 ||
+                                  garlandSpread !== 1) && (
+                                  <button
+                                    onClick={resetGarlandShape}
+                                    className="text-[10px] text-[#f4df9e] hover:underline cursor-pointer"
+                                  >
+                                    Reset
+                                  </button>
+                                )}
+                              </div>
+
+                              <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                  <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                                    <span>Start Trim</span>
+                                    <span>{Math.round(garlandStart * 100)}%</span>
+                                  </div>
+                                  <input
+                                    type="range"
+                                    min={0}
+                                    max={0.75}
+                                    step={0.05}
+                                    value={garlandStart}
+                                    onChange={(e) => {
+                                      const v = Number(e.target.value);
+                                      setBalloons({
+                                        garlandStart: v,
+                                        garlandEnd: Math.max(garlandEnd, v + 0.2),
+                                      });
+                                    }}
+                                    className="w-full"
+                                  />
+                                </div>
+                                <div>
+                                  <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                                    <span>End Trim</span>
+                                    <span>{Math.round(garlandEnd * 100)}%</span>
+                                  </div>
+                                  <input
+                                    type="range"
+                                    min={0.25}
+                                    max={1}
+                                    step={0.05}
+                                    value={garlandEnd}
+                                    onChange={(e) => {
+                                      const v = Number(e.target.value);
+                                      setBalloons({
+                                        garlandEnd: v,
+                                        garlandStart: Math.min(garlandStart, v - 0.2),
+                                      });
+                                    }}
+                                    className="w-full"
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                  <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                                    <span>Slide / Rotate</span>
+                                    <span>{Math.round(garlandShift * 100)}%</span>
+                                  </div>
+                                  <input
+                                    type="range"
+                                    min={-0.45}
+                                    max={0.45}
+                                    step={0.05}
+                                    value={garlandShift}
+                                    onChange={(e) => setBalloons({ garlandShift: Number(e.target.value) })}
+                                    className="w-full"
+                                  />
+                                </div>
+                                <div>
+                                  <div className="flex justify-between text-[10px] text-white/65 mb-1">
+                                    <span>Thickness</span>
+                                    <span>{Math.round(garlandSpread * 100)}%</span>
+                                  </div>
+                                  <input
+                                    type="range"
+                                    min={0.65}
+                                    max={1.55}
+                                    step={0.05}
+                                    value={garlandSpread}
+                                    onChange={(e) => setBalloons({ garlandSpread: Number(e.target.value) })}
+                                    className="w-full"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Extra Custom Floating Clusters */}
+                            <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                              <div>
+                                <div className="text-[11px] font-semibold text-white/90">
+                                  Add Extra Balloon Clusters Anywhere
+                                </div>
+                                <div className="text-[10px] text-white/45">
+                                  Tap to drop extra floor or corner clusters & move freely
+                                </div>
+                              </div>
+                              <div className="grid grid-cols-2 gap-1.5">
+                                {(
+                                  [
+                                    ['floor-left', '+ Floor Left'],
+                                    ['floor-right', '+ Floor Right'],
+                                    ['top-corner', '+ Top Corner'],
+                                    ['center-pop', '+ Center Accent'],
+                                  ] as const
+                                ).map(([preset, label]) => (
+                                  <button
+                                    key={preset}
+                                    onClick={() => addBalloonCluster(preset)}
+                                    className="py-1.5 px-2 rounded-lg bg-white/[0.05] hover:bg-[#d4af37]/20 border border-white/10 hover:border-[#d4af37]/45 text-[10.5px] font-medium text-white/85 cursor-pointer"
+                                  >
+                                    {label}
+                                  </button>
+                                ))}
+                              </div>
+
+                              {balloonClusters.length > 0 && (
+                                <div className="space-y-2 pt-1">
+                                  {balloonClusters.map((cl, ci) => (
+                                    <div
+                                      key={cl.id}
+                                      className="p-2.5 rounded-xl bg-black/30 border border-white/10 space-y-2"
+                                    >
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-[10.5px] font-semibold text-[#f4df9e]">
+                                          #{ci + 1} {cl.label}
+                                        </span>
+                                        <button
+                                          onClick={() => removeBalloonCluster(cl.id)}
+                                          className="p-1 rounded-md bg-red-500/20 text-red-300 hover:bg-red-500/35 cursor-pointer"
+                                          title="Remove Cluster"
+                                        >
+                                          <Trash2 className="w-3 h-3" />
+                                        </button>
+                                      </div>
+                                      <div className="grid grid-cols-3 gap-2">
+                                        <div>
+                                          <div className="flex justify-between text-[9.5px] text-white/55 mb-0.5">
+                                            <span>Left/Right</span>
+                                            <span>{cl.x.toFixed(1)}</span>
+                                          </div>
+                                          <input
+                                            type="range"
+                                            min={-7.5}
+                                            max={7.5}
+                                            step={0.2}
+                                            value={cl.x}
+                                            onChange={(e) =>
+                                              updateBalloonCluster(cl.id, { x: Number(e.target.value) })
+                                            }
+                                            className="w-full"
+                                          />
+                                        </div>
+                                        <div>
+                                          <div className="flex justify-between text-[9.5px] text-white/55 mb-0.5">
+                                            <span>Height</span>
+                                            <span>{cl.y.toFixed(1)}</span>
+                                          </div>
+                                          <input
+                                            type="range"
+                                            min={0.7}
+                                            max={8.5}
+                                            step={0.2}
+                                            value={cl.y}
+                                            onChange={(e) =>
+                                              updateBalloonCluster(cl.id, { y: Number(e.target.value) })
+                                            }
+                                            className="w-full"
+                                          />
+                                        </div>
+                                        <div>
+                                          <div className="flex justify-between text-[9.5px] text-white/55 mb-0.5">
+                                            <span>Size</span>
+                                            <span>{Math.round(cl.size * 100)}%</span>
+                                          </div>
+                                          <input
+                                            type="range"
+                                            min={0.6}
+                                            max={1.5}
+                                            step={0.1}
+                                            value={cl.size}
+                                            onChange={(e) =>
+                                              updateBalloonCluster(cl.id, { size: Number(e.target.value) })
+                                            }
+                                            className="w-full"
+                                          />
+                                        </div>
+                                      </div>
+                                      {/* Color slot selector for this cluster */}
+                                      <div className="flex items-center gap-1.5">
+                                        <button
+                                          onClick={() => updateBalloonCluster(cl.id, { colorIndex: -1 })}
+                                          className={`px-2 py-0.5 rounded-md text-[9.5px] border cursor-pointer ${
+                                            cl.colorIndex === -1
+                                              ? 'bg-[#d4af37]/25 border-[#d4af37]/60 text-[#f7e7b4]'
+                                              : 'bg-white/5 border-white/10 text-white/60'
+                                          }`}
+                                        >
+                                          Mix All
+                                        </button>
+                                        {Array.from({ length: balloonColorCount }).map((_, sIdx) => (
+                                          <button
+                                            key={sIdx}
+                                            onClick={() =>
+                                              updateBalloonCluster(cl.id, { colorIndex: sIdx })
+                                            }
+                                            className={`w-4.5 h-4.5 rounded-full border cursor-pointer ${
+                                              cl.colorIndex === sIdx
+                                                ? 'border-white scale-115 ring-1 ring-[#d4af37]'
+                                                : 'border-white/25'
+                                            }`}
+                                            style={{ backgroundColor: balloonColors[sIdx] || '#d4af37' }}
+                                            title={`Use Color ${sIdx + 1}`}
+                                          />
+                                        ))}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* TAB 3: 3D STICKERS & ATTACHMENTS */}
+                        {balloonSubTab === 'stickers' && (
+                          <div className="p-3.5 rounded-xl bg-white/[0.03] border border-[#d4af37]/25 space-y-3">
+                            <span className="block text-[#f4df9e] font-semibold">
+                              3D Attachments & Stickers
+                            </span>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {(
+                                [
+                                  ['butterflies', '🦋 3D Butterflies'],
+                                  ['tropical-leaves', '🌿 Monstera Leaves'],
+                                  ['climbers', '🌱 Hanging Climbers'],
+                                  ['floral-tucks', '🌸 3D Roses'],
+                                  ['stars-sparkles', '✨ Foil Stars'],
+                                  ['satin-bows', '🎀 Satin Bows'],
+                                ] as [BalloonAttachmentType, string][]
+                              ).map(([att, label]) => {
+                                const active = balloonAttachments.includes(att);
+                                return (
+                                  <button
+                                    key={att}
+                                    onClick={() => toggleBalloonAttachment(att)}
+                                    className={`py-2 px-2.5 rounded-xl text-left text-[11px] font-medium border cursor-pointer ${
+                                      active
+                                        ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
+                                        : 'bg-black/25 border-white/10 text-white/70 hover:bg-white/[0.07]'
+                                    }`}
+                                  >
+                                    {label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {balloonAttachments.some(
+                              (a) =>
+                                a === 'butterflies' ||
+                                a === 'floral-tucks' ||
+                                a === 'stars-sparkles' ||
+                                a === 'satin-bows'
+                            ) && (
+                              <div>
+                                <span className="block text-[10px] text-white/55 mb-1.5">
+                                  Sticker / Accent Color
+                                </span>
                                 <div className="flex flex-wrap gap-1.5">
-                                  {COLOR_SWATCHES.slice(0, 12).map((sw) => (
+                                  {COLOR_SWATCHES.slice(0, 14).map((sw) => (
                                     <button
                                       key={sw.hex}
-                                      onClick={() => setBalloonColorAt(idx, sw.hex)}
+                                      onClick={() => setBalloons({ attachmentColor: sw.hex })}
                                       className={`w-5 h-5 rounded-full border cursor-pointer ${
-                                        currentHex.toLowerCase() === sw.hex.toLowerCase()
+                                        attachmentColor === sw.hex
                                           ? 'border-white scale-115 ring-1 ring-[#d4af37]'
                                           : 'border-white/20'
                                       }`}
@@ -1797,190 +2325,9 @@ export const StudioSidebar: React.FC = () => {
                                   ))}
                                 </div>
                               </div>
-                            );
-                          })}
-                        </div>
-
-                        <div className="flex flex-wrap gap-1.5">
-                          {CURATED_BALLOON_PALETTES.map((pal) => (
-                            <button
-                              key={pal.name}
-                              onClick={() =>
-                                setBalloons({
-                                  balloonColorCount: pal.count,
-                                  balloonColors: pal.colors,
-                                })
-                              }
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-[#d4af37]/15 border border-white/10 text-[10px] text-white/80 cursor-pointer"
-                            >
-                              <span className="flex -space-x-1">
-                                {pal.colors.slice(0, pal.count).map((c, i) => (
-                                  <span
-                                    key={i}
-                                    className="w-2.5 h-2.5 rounded-full border border-black/50"
-                                    style={{ backgroundColor: c }}
-                                  />
-                                ))}
-                              </span>
-                              <span>{pal.name}</span>
-                            </button>
-                          ))}
-                        </div>
-
-                        <div>
-                          <span className="block text-white/75 font-medium mb-2">Garland Shape</span>
-                          <div className="grid grid-cols-2 gap-1.5">
-                            {(
-                              [
-                                ['asymmetric-arch', 'Asymmetric Sweep'],
-                                [
-                                  'full-360',
-                                  backdropType === 'ring' || backdropType === 'double-ring'
-                                    ? 'Full 360° Ring'
-                                    : backdropType === 'hex-arch'
-                                    ? 'Full 360° Hexagon'
-                                    : 'Full Frame Wrap',
-                                ],
-                                ['full-arch', 'Full Framing Arch'],
-                                ['crescent-half', 'Half-Moon Crescent'],
-                                [
-                                  'top-crown',
-                                  backdropType === 'ring' ||
-                                  backdropType === 'double-ring' ||
-                                  backdropType === 'chiara-triple' ||
-                                  backdropType === 'hex-arch'
-                                    ? 'Curved Top Crown'
-                                    : 'Top Header Cloud',
-                                ],
-                                ['opposite-clusters', 'Diagonal Clusters'],
-                                ['left-cascade', 'Left Cascade'],
-                                ['right-cascade', 'Right Cascade'],
-                                ['double-pillars', 'Twin Pillars'],
-                              ] as [BalloonLayout, string][]
-                            ).map(([id, label]) => (
-                              <button
-                                key={id}
-                                onClick={() => setBalloons({ balloonLayout: id })}
-                                className={`py-2 px-2.5 rounded-xl text-[11px] font-medium border transition cursor-pointer ${
-                                  balloonLayout === id
-                                    ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
-                                    : 'bg-white/[0.03] border-white/10 text-white/70 hover:bg-white/[0.07]'
-                                }`}
-                              >
-                                {label}
-                              </button>
-                            ))}
+                            )}
                           </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-3">
-                          <div>
-                            <span className="block text-white/75 font-medium mb-1.5">Fullness</span>
-                            <div className="grid grid-cols-2 gap-1">
-                              {(
-                                [
-                                  ['minimal', 'Minimal'],
-                                  ['classic', 'Classic'],
-                                  ['lush', 'Lush'],
-                                  ['grand', 'Grand'],
-                                ] as [BalloonFullness, string][]
-                              ).map(([id, lbl]) => (
-                                <button
-                                  key={id}
-                                  onClick={() => setBalloons({ balloonFullness: id })}
-                                  className={`py-1.5 rounded-lg text-[10px] border cursor-pointer ${
-                                    balloonFullness === id
-                                      ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
-                                      : 'bg-white/[0.03] border-white/10 text-white/70'
-                                  }`}
-                                >
-                                  {lbl}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                          <div>
-                            <span className="block text-white/75 font-medium mb-1.5">Finish</span>
-                            <div className="grid grid-cols-2 gap-1">
-                              {(
-                                [
-                                  ['mixed', 'Mixed'],
-                                  ['chrome', 'Chrome'],
-                                  ['pearl', 'Pearl'],
-                                  ['matte', 'Matte'],
-                                ] as [BalloonFinish, string][]
-                              ).map(([id, lbl]) => (
-                                <button
-                                  key={id}
-                                  onClick={() => setBalloons({ balloonFinish: id })}
-                                  className={`py-1.5 rounded-lg text-[10px] border cursor-pointer ${
-                                    balloonFinish === id
-                                      ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
-                                      : 'bg-white/[0.03] border-white/10 text-white/70'
-                                  }`}
-                                >
-                                  {lbl}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* 3D Balloon Attachments */}
-                        <div className="p-3.5 rounded-xl bg-white/[0.03] border border-[#d4af37]/25 space-y-2.5">
-                          <span className="block text-[#f4df9e] font-semibold">
-                            3D Attachments & Stickers
-                          </span>
-                          <div className="grid grid-cols-2 gap-1.5">
-                            {(
-                              [
-                                ['butterflies', '🦋 3D Butterflies'],
-                                ['tropical-leaves', '🌿 Monstera Leaves'],
-                                ['climbers', '🌱 Hanging Climbers'],
-                                ['floral-tucks', '🌸 3D Roses'],
-                                ['stars-sparkles', '✨ Foil Stars'],
-                                ['satin-bows', '🎀 Satin Bows'],
-                              ] as [BalloonAttachmentType, string][]
-                            ).map(([att, label]) => {
-                              const active = balloonAttachments.includes(att);
-                              return (
-                                <button
-                                  key={att}
-                                  onClick={() => toggleBalloonAttachment(att)}
-                                  className={`py-2 px-2.5 rounded-xl text-left text-[11px] font-medium border cursor-pointer ${
-                                    active
-                                      ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
-                                      : 'bg-black/25 border-white/10 text-white/70 hover:bg-white/[0.07]'
-                                  }`}
-                                >
-                                  {label}
-                                </button>
-                              );
-                            })}
-                          </div>
-                          {balloonAttachments.some(
-                            (a) =>
-                              a === 'butterflies' ||
-                              a === 'floral-tucks' ||
-                              a === 'stars-sparkles' ||
-                              a === 'satin-bows'
-                          ) && (
-                            <div className="flex flex-wrap gap-1.5 pt-1">
-                              {COLOR_SWATCHES.slice(0, 14).map((sw) => (
-                                <button
-                                  key={sw.hex}
-                                  onClick={() => setBalloons({ attachmentColor: sw.hex })}
-                                  className={`w-5 h-5 rounded-full border cursor-pointer ${
-                                    attachmentColor === sw.hex
-                                      ? 'border-white scale-115 ring-1 ring-[#d4af37]'
-                                      : 'border-white/20'
-                                  }`}
-                                  style={{ backgroundColor: sw.hex }}
-                                />
-                              ))}
-                            </div>
-                          )}
-                        </div>
+                        )}
                       </>
                     )}
                   </div>

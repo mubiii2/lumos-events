@@ -68,6 +68,27 @@ export type BackCurtainType =
 
 export type BalloonFinish = 'matte' | 'pearl' | 'chrome' | 'mixed';
 
+export type BalloonSlotType =
+  | 'matte'
+  | 'pearl'
+  | 'chrome'
+  | 'transparent'
+  | 'confetti'
+  | 'foil-orb'
+  | 'foil-star'
+  | 'foil-heart';
+
+export type BalloonSizeMix = 'uniform' | 'organic' | 'jumbo';
+
+export interface BalloonCluster {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  size: number;
+  colorIndex: number; // -1 = all active colors, 0..4 = specific color slot
+}
+
 export type BalloonFullness = 'minimal' | 'classic' | 'lush' | 'grand';
 
 export type BalloonLayout =
@@ -232,14 +253,21 @@ export interface EventState {
     >
   ) => void;
 
-  // Balloons (number of colors 1..5 + dedicated palette + fullness + foliage)
+  // Balloons (number of colors 1..5 + per-color type + fullness + custom freedom)
   balloonsEnabled: boolean;
   balloonColorCount: number; // 1 to 5
   balloonColors: string[]; // always length 5, first `balloonColorCount` are active
+  balloonSlotTypes: BalloonSlotType[]; // always length 5, type/material per color slot
   balloonFullness: BalloonFullness;
   balloonFinish: BalloonFinish;
   balloonLayout: BalloonLayout;
   balloonScale: number;
+  garlandStart: number; // 0..0.85 trim start along spine
+  garlandEnd: number; // 0.15..1.0 trim end along spine
+  garlandShift: number; // -0.5..0.5 slide/rotate along backdrop
+  garlandSpread: number; // 0.65..1.55 cluster thickness
+  balloonSizeMix: BalloonSizeMix;
+  balloonClusters: BalloonCluster[];
   balloonAttachments: BalloonAttachmentType[];
   attachmentColor: string;
   setBalloons: (
@@ -249,10 +277,17 @@ export interface EventState {
         | 'balloonsEnabled'
         | 'balloonColorCount'
         | 'balloonColors'
+        | 'balloonSlotTypes'
         | 'balloonFullness'
         | 'balloonFinish'
         | 'balloonLayout'
         | 'balloonScale'
+        | 'garlandStart'
+        | 'garlandEnd'
+        | 'garlandShift'
+        | 'garlandSpread'
+        | 'balloonSizeMix'
+        | 'balloonClusters'
         | 'balloonAttachments'
         | 'attachmentColor'
       >
@@ -260,6 +295,11 @@ export interface EventState {
   ) => void;
   toggleBalloonAttachment: (att: BalloonAttachmentType) => void;
   setBalloonColorAt: (index: number, hex: string) => void;
+  setBalloonSlotTypeAt: (index: number, type: BalloonSlotType) => void;
+  addBalloonCluster: (preset?: 'floor-left' | 'floor-right' | 'top-corner' | 'center-pop') => void;
+  updateBalloonCluster: (id: string, patch: Partial<BalloonCluster>) => void;
+  removeBalloonCluster: (id: string) => void;
+  resetGarlandShape: () => void;
 
   // Center Signage (Neon / Vinyl Sticker / Name Plaque / Combo)
   neonEnabled: boolean;
@@ -1717,10 +1757,17 @@ export const useEventStore = create<EventState>((set) => ({
   balloonsEnabled: true,
   balloonColorCount: 3,
   balloonColors: ['#141418', '#d4af37', '#f5e1a4', '#ffffff', '#b8860b'],
+  balloonSlotTypes: ['matte', 'chrome', 'pearl', 'confetti', 'foil-orb'],
   balloonFullness: 'lush',
   balloonFinish: 'mixed',
   balloonLayout: 'asymmetric-arch',
   balloonScale: 1,
+  garlandStart: 0,
+  garlandEnd: 1,
+  garlandShift: 0,
+  garlandSpread: 1,
+  balloonSizeMix: 'organic',
+  balloonClusters: [],
   balloonAttachments: ['stars-sparkles'],
   attachmentColor: '#d4af37',
   setBalloons: (patch) => set((s) => ({ ...s, ...patch })),
@@ -1735,6 +1782,47 @@ export const useEventStore = create<EventState>((set) => ({
       const next = [...s.balloonColors];
       next[index] = hex;
       return { balloonColors: next };
+    }),
+  setBalloonSlotTypeAt: (index, type) =>
+    set((s) => {
+      const next = [...s.balloonSlotTypes];
+      next[index] = type;
+      return { balloonSlotTypes: next };
+    }),
+  addBalloonCluster: (preset = 'floor-left') =>
+    set((s) => {
+      const cfg = {
+        'floor-left': { label: 'Floor Left Cluster', x: -5.2, y: 1.1, size: 1.0 },
+        'floor-right': { label: 'Floor Right Cluster', x: 5.2, y: 1.1, size: 1.0 },
+        'top-corner': { label: 'Top Corner Pop', x: 3.8, y: Math.min(8.2, s.backdropSizeFt * 0.92), size: 0.95 },
+        'center-pop': { label: 'Accent Cluster', x: 0, y: 1.1, size: 0.85 },
+      }[preset];
+      const newCluster: BalloonCluster = {
+        id: `bcluster-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        label: cfg.label,
+        x: cfg.x,
+        y: cfg.y,
+        size: cfg.size,
+        colorIndex: -1,
+      };
+      return { balloonClusters: [...s.balloonClusters, newCluster] };
+    }),
+  updateBalloonCluster: (id, patch) =>
+    set((s) => ({
+      balloonClusters: s.balloonClusters.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+    })),
+  removeBalloonCluster: (id) =>
+    set((s) => ({
+      balloonClusters: s.balloonClusters.filter((c) => c.id !== id),
+    })),
+  resetGarlandShape: () =>
+    set({
+      garlandStart: 0,
+      garlandEnd: 1,
+      garlandShift: 0,
+      garlandSpread: 1,
+      balloonSizeMix: 'organic',
+      balloonScale: 1,
     }),
 
   neonEnabled: true,
@@ -1829,10 +1917,26 @@ export const useEventStore = create<EventState>((set) => ({
     set((s) => {
       const preset = EVENT_PRESETS.find((p) => p.id === presetId);
       if (!preset) return s;
+      const fin = preset.patch.balloonFinish ?? 'mixed';
+      const defaultSlotTypes: BalloonSlotType[] =
+        fin === 'matte'
+          ? ['matte', 'matte', 'matte', 'matte', 'matte']
+          : fin === 'pearl'
+          ? ['pearl', 'pearl', 'pearl', 'pearl', 'pearl']
+          : fin === 'chrome'
+          ? ['chrome', 'chrome', 'chrome', 'chrome', 'chrome']
+          : ['matte', 'chrome', 'pearl', 'matte', 'pearl'];
       return {
         ...s,
         customPanels: [],
         neonOffsetX: 0,
+        garlandStart: 0,
+        garlandEnd: 1,
+        garlandShift: 0,
+        garlandSpread: 1,
+        balloonSizeMix: 'organic',
+        balloonClusters: [],
+        balloonSlotTypes: defaultSlotTypes,
         ...preset.patch,
         selectedPanelId: null,
         selectedPropId: null,
@@ -1873,7 +1977,14 @@ export const useEventStore = create<EventState>((set) => ({
       balloonColors: ['#141418', '#d4af37', '#ffffff', '#f5e1a4', '#cbd5e1'],
       balloonFullness: 'classic',
       balloonFinish: 'mixed',
+      balloonSlotTypes: ['matte', 'chrome', 'pearl', 'confetti', 'foil-orb'],
       balloonLayout: 'asymmetric-arch',
+      garlandStart: 0,
+      garlandEnd: 1,
+      garlandShift: 0,
+      garlandSpread: 1,
+      balloonSizeMix: 'organic',
+      balloonClusters: [],
       balloonAttachments: [],
       neonEnabled: false,
       signStyle: 'neon',

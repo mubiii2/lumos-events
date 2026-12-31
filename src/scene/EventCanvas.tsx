@@ -29,6 +29,7 @@ const CAMERA_TARGETS: Record<
 
 const CameraRig: React.FC = () => {
   const cameraPreset = useEventStore((s) => s.cameraPreset);
+  const cameraFocus = useEventStore((s) => s.cameraFocus);
   const cameraVersion = useEventStore((s) => s.cameraVersion);
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
@@ -38,25 +39,25 @@ const CameraRig: React.FC = () => {
   const goalTarget = useRef(new THREE.Vector3(...CAMERA_TARGETS.hero.target));
 
   useEffect(() => {
-    const cfg = CAMERA_TARGETS[cameraPreset];
+    const cfg = cameraFocus ?? CAMERA_TARGETS[cameraPreset];
     goalPos.current.set(...cfg.pos);
     goalTarget.current.set(...cfg.target);
     isTransitioning.current = true;
-  }, [cameraPreset, cameraVersion]);
+  }, [cameraPreset, cameraFocus, cameraVersion]);
 
   useFrame((_, delta) => {
     const controls = controlsRef.current;
     if (!controls) return;
 
     if (isTransitioning.current) {
-      const step = Math.min(1, delta * 3.8);
+      const step = Math.min(1, delta * 4.4);
       camera.position.lerp(goalPos.current, step);
       controls.target.lerp(goalTarget.current, step);
       controls.update();
 
       if (
-        camera.position.distanceTo(goalPos.current) < 0.15 &&
-        controls.target.distanceTo(goalTarget.current) < 0.15
+        camera.position.distanceTo(goalPos.current) < 0.12 &&
+        controls.target.distanceTo(goalTarget.current) < 0.12
       ) {
         isTransitioning.current = false;
       }
@@ -69,9 +70,9 @@ const CameraRig: React.FC = () => {
       makeDefault
       enableDamping
       dampingFactor={0.07}
-      autoRotate={cameraPreset === 'cinematic-orbit'}
+      autoRotate={cameraPreset === 'cinematic-orbit' && !cameraFocus}
       autoRotateSpeed={0.65}
-      minDistance={5}
+      minDistance={4.5}
       maxDistance={62}
       maxPolarAngle={Math.PI / 2 - 0.04}
       onStart={() => {

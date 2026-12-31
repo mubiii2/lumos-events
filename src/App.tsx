@@ -23,13 +23,16 @@ export const App: React.FC = () => {
   }, [eventTitle]);
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#07070a]">
-      {/* Live Interactive 3D Event Studio (renders underneath intro for instant reveal!) */}
-      <EventCanvas canvasContainerRef={canvasContainerRef} />
+    <div className="relative w-screen h-[100dvh] overflow-hidden bg-[#07070a] flex flex-col lg:block">
+      {/* TOP HALF ON MOBILE (FULLSCREEN ON DESKTOP): Live 3D Event Viewport + HUD */}
+      <div className="relative flex-1 min-h-0 w-full lg:w-screen lg:h-screen">
+        <EventCanvas canvasContainerRef={canvasContainerRef} />
+        <TopBar onSnapshot={handleSnapshot} />
+      </div>
 
-      {/* Luxury Studio HUD & Configurator */}
-      <TopBar onSnapshot={handleSnapshot} />
+      {/* BOTTOM HALF ON MOBILE (FLOATING LEFT PANEL ON DESKTOP): Customize Sheet */}
       <StudioSidebar />
+
       <SummaryModal onSnapshot={handleSnapshot} />
 
       {/* Bespoke Lumos Events Intro Motion Graphics */}

@@ -49,6 +49,15 @@
   background: rgba(212, 175, 55, 0.55);
 }
 
+/* Hide horizontal scrollbar on compact mobile docks */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Custom gold range slider */
 input[type='range'] {
   -webkit-appearance: none;

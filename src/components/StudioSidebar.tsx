@@ -12,6 +12,8 @@ import {
   Copy,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
+  ChevronDown,
   ArrowRight,
   ArrowLeft,
   Wand2,
@@ -147,9 +149,8 @@ const BUILDER_STEPS = [
 ];
 
 export const StudioSidebar: React.FC = () => {
-  const [collapsed, setCollapsed] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
-  );
+  // Open by default on BOTH mobile (split-screen bottom half!) and desktop (left floating panel)
+  const [collapsed, setCollapsed] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoSummary, setPhotoSummary] = useState<string | null>(null);
   const [photoColors, setPhotoColors] = useState<string[]>([]);
@@ -278,24 +279,44 @@ export const StudioSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed top-20 left-4 z-20 transition-all duration-300 flex items-start ${
+      className={`z-30 transition-all duration-300 shrink-0 ${
         collapsed
-          ? 'w-auto pointer-events-none'
-          : 'bottom-16 lg:bottom-4 w-[372px] max-w-[calc(100vw-2rem)]'
+          ? 'w-full lg:w-auto lg:fixed lg:top-20 lg:left-4 lg:pointer-events-none'
+          : 'w-full h-[52dvh] lg:h-auto lg:fixed lg:top-20 lg:bottom-4 lg:left-4 lg:w-[372px]'
       }`}
     >
       {collapsed ? (
-        <button
-          onClick={() => setCollapsed(false)}
-          className="pointer-events-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#0c0c12]/90 backdrop-blur-xl border border-[#d4af37]/40 text-[#f4df9e] hover:bg-[#d4af37]/15 shadow-2xl cursor-pointer text-xs font-medium"
-          title="Open Event Designer"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Design Studio</span>
-          <ChevronRight className="w-4 h-4" />
-        </button>
+        <>
+          {/* Mobile Collapsed Bottom Bar */}
+          <button
+            onClick={() => setCollapsed(false)}
+            className="lg:hidden w-full py-3 px-4 bg-[#0c0c12] border-t border-[#d4af37]/35 text-[#f4df9e] flex items-center justify-center gap-2 text-xs font-semibold cursor-pointer"
+          >
+            <ChevronUp className="w-4 h-4" />
+            <span>Open Customize Studio</span>
+            <Sparkles className="w-3.5 h-3.5" />
+          </button>
+          {/* Desktop Collapsed Pill */}
+          <button
+            onClick={() => setCollapsed(false)}
+            className="hidden lg:inline-flex pointer-events-auto items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#0c0c12]/90 backdrop-blur-xl border border-[#d4af37]/40 text-[#f4df9e] hover:bg-[#d4af37]/15 shadow-2xl cursor-pointer text-xs font-medium"
+            title="Open Event Designer"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Design Studio</span>
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </>
       ) : (
-        <div className="w-full h-full flex flex-col rounded-2xl bg-[#0c0c12]/90 backdrop-blur-2xl border border-[#d4af37]/25 shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden">
+        <div className="w-full h-full flex flex-col rounded-t-2xl lg:rounded-2xl bg-[#0c0c12]/95 lg:bg-[#0c0c12]/90 backdrop-blur-2xl border-t lg:border border-[#d4af37]/30 lg:border-[#d4af37]/25 shadow-[0_-12px_40px_rgba(0,0,0,0.65)] lg:shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden">
+          {/* Mobile Bottom-Sheet Collapse Handle */}
+          <button
+            onClick={() => setCollapsed(true)}
+            className="lg:hidden w-full pt-2 pb-1 flex flex-col items-center justify-center gap-1 bg-black/20 hover:bg-white/5 cursor-pointer shrink-0"
+            title="Minimize to Full 3D"
+          >
+            <span className="w-10 h-1 rounded-full bg-white/25" />
+          </button>
           {/* ====================================================================
               MODE A: CLEAN HOME VIEW (Signature Themes + Build From Scratch)
              ==================================================================== */}
@@ -315,7 +336,8 @@ export const StudioSidebar: React.FC = () => {
                   className="p-1.5 rounded-lg text-white/45 hover:text-white hover:bg-white/8 transition cursor-pointer"
                   title="Hide Panel"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronDown className="w-4 h-4 lg:hidden" />
+                  <ChevronLeft className="w-4 h-4 hidden lg:block" />
                 </button>
               </div>
 
@@ -551,7 +573,8 @@ export const StudioSidebar: React.FC = () => {
                   className="p-1.5 rounded-lg text-white/45 hover:text-white hover:bg-white/8 transition cursor-pointer"
                   title="Collapse Panel"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronDown className="w-4 h-4 lg:hidden" />
+                  <ChevronLeft className="w-4 h-4 hidden lg:block" />
                 </button>
               </div>
 

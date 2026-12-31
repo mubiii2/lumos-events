@@ -84,7 +84,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onSnapshot }) => {
   return (
     <>
       {/* Top Floating Brand + Actions Header */}
-      <header className="fixed top-0 left-0 right-0 z-30 pointer-events-none px-4 sm:px-6 pt-4 flex items-start justify-between gap-3">
+      <header className="absolute top-0 left-0 right-0 z-30 pointer-events-none px-3 sm:px-6 pt-3 sm:pt-4 flex items-start justify-between gap-2">
         {/* Left: Minimal Brand Logo + Instagram + Phone */}
         <div className="pointer-events-auto flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#0c0c12]/88 backdrop-blur-xl border border-[#d4af37]/25 shadow-[0_8px_32px_rgba(0,0,0,0.55)]">
           {/* Custom Lumos Arch + "L" Crest Logo */}
@@ -225,17 +225,18 @@ export const TopBar: React.FC<TopBarProps> = ({ onSnapshot }) => {
         </div>
       </header>
 
-      {/* Bottom Floating Camera + Lighting Dock */}
-      <div className="fixed bottom-4 left-4 lg:left-[396px] right-4 z-20 pointer-events-none flex flex-wrap items-center justify-between gap-2">
+      {/* Bottom Floating Camera + Indoor/Outdoor + Time Dock (tucked inside 3D viewport!) */}
+      <div className="absolute bottom-2.5 lg:bottom-4 left-2.5 lg:left-[396px] right-2.5 lg:right-4 z-20 pointer-events-none flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
         {/* Camera Views */}
-        <div className="pointer-events-auto flex items-center gap-1 p-1.5 rounded-2xl bg-[#0c0c12]/85 backdrop-blur-xl border border-white/10 shadow-xl">
+        <div className="pointer-events-auto flex items-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl bg-[#0c0c12]/85 backdrop-blur-xl border border-white/10 shadow-xl shrink-0">
           {CAMERA_ITEMS.map((cam) => {
             const active = cameraPreset === cam.id;
             return (
               <button
                 key={cam.id}
                 onClick={() => setCameraPreset(cam.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-medium transition cursor-pointer ${
+                title={cam.label}
+                className={`inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg sm:rounded-xl text-[11px] font-medium transition cursor-pointer ${
                   active
                     ? 'bg-[#d4af37]/20 text-[#f6e3a1] border border-[#d4af37]/45'
                     : 'text-white/65 hover:text-white hover:bg-white/5 border border-transparent'
@@ -249,35 +250,37 @@ export const TopBar: React.FC<TopBarProps> = ({ onSnapshot }) => {
         </div>
 
         {/* Indoor / Outdoor + Day / Evening / Night Controls */}
-        <div className="pointer-events-auto flex items-center gap-2">
-          <div className="flex items-center gap-1 p-1.5 rounded-2xl bg-[#0c0c12]/85 backdrop-blur-xl border border-white/10 shadow-xl">
+        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl bg-[#0c0c12]/85 backdrop-blur-xl border border-white/10 shadow-xl">
             {ENV_ITEMS.map((item) => {
               const active = venueEnvironment === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setVenueEnvironment(item.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-medium transition cursor-pointer ${
+                  title={item.label}
+                  className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg sm:rounded-xl text-[11px] font-medium transition cursor-pointer ${
                     active
                       ? 'bg-[#d4af37]/20 text-[#f6e3a1] border border-[#d4af37]/45'
                       : 'text-white/65 hover:text-white hover:bg-white/5 border border-transparent'
                   }`}
                 >
                   {item.icon}
-                  <span>{item.label}</span>
+                  <span className="hidden md:inline">{item.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex items-center gap-1 p-1.5 rounded-2xl bg-[#0c0c12]/85 backdrop-blur-xl border border-white/10 shadow-xl">
+          <div className="flex items-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl bg-[#0c0c12]/85 backdrop-blur-xl border border-white/10 shadow-xl">
             {TIME_ITEMS.map((item) => {
               const active = timeOfDay === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setTimeOfDay(item.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-medium transition cursor-pointer ${
+                  title={item.label}
+                  className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg sm:rounded-xl text-[11px] font-medium transition cursor-pointer ${
                     active
                       ? 'bg-[#d4af37]/20 text-[#f6e3a1] border border-[#d4af37]/45'
                       : 'text-white/65 hover:text-white hover:bg-white/5 border border-transparent'

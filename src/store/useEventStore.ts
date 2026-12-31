@@ -160,7 +160,9 @@ export interface EventState {
 
   cameraPreset: CameraPreset;
   cameraVersion: number;
+  cameraFocus: { pos: [number, number, number]; target: [number, number, number] } | null;
   setCameraPreset: (preset: CameraPreset) => void;
+  focusCamera: (pos: [number, number, number], target: [number, number, number]) => void;
   venueEnvironment: VenueEnvironment;
   setVenueEnvironment: (env: VenueEnvironment) => void;
   timeOfDay: TimeOfDay;
@@ -1491,9 +1493,46 @@ export const useEventStore = create<EventState>((set) => ({
   showIntro: true,
   setShowIntro: (showIntro) => set({ showIntro }),
   studioMode: 'home',
-  setStudioMode: (studioMode) => set({ studioMode }),
+  setStudioMode: (studioMode) =>
+    set((s) => ({
+      studioMode,
+      cameraFocus:
+        studioMode === 'home'
+          ? { pos: [12, 9.5, 13], target: [0, 3.6, -7.5] }
+          : s.cameraFocus,
+      cameraVersion: studioMode === 'home' ? s.cameraVersion + 1 : s.cameraVersion,
+    })),
   builderStep: 0,
-  setBuilderStep: (builderStep) => set({ builderStep: Math.max(0, Math.min(5, builderStep)) }),
+  setBuilderStep: (step) =>
+    set((s) => {
+      const clamped = Math.max(0, Math.min(5, step));
+      const stageTop = s.stageHeight;
+      const stepFocusMap: Record<
+        number,
+        { pos: [number, number, number]; target: [number, number, number] }
+      > = {
+        // 0: Stage & Carpet
+        0: { pos: [10.5, stageTop + 5.8, 7.5], target: [0, stageTop + 1.5, -9.5] },
+        // 1: Backdrop & Curtain
+        1: { pos: [0, stageTop + 4.4, 6.2], target: [0, stageTop + 3.8, -12.5] },
+        // 2: Center Signage (close-up focus on text!)
+        2: {
+          pos: [s.neonOffsetX, stageTop + 4.4 + s.neonHeightOffset * 0.5, 1.4],
+          target: [s.neonOffsetX, stageTop + 4.1 + s.neonHeightOffset * 0.5, -13.0],
+        },
+        // 3: Balloons & Attachments
+        3: { pos: [0, stageTop + 5.0, 5.4], target: [0, stageTop + 4.4, -12.2] },
+        // 4: Stage Props
+        4: { pos: [0, stageTop + 3.6, 4.2], target: [0, stageTop + 2.2, -9.2] },
+        // 5: Guests & Seating (elevated floor plan overview)
+        5: { pos: [13, 17, 23], target: [0, 1.5, 2] },
+      };
+      return {
+        builderStep: clamped,
+        cameraFocus: stepFocusMap[clamped],
+        cameraVersion: s.cameraVersion + 1,
+      };
+    }),
   showSummaryModal: false,
   setShowSummaryModal: (showSummaryModal) => set({ showSummaryModal }),
 
@@ -1502,8 +1541,11 @@ export const useEventStore = create<EventState>((set) => ({
 
   cameraPreset: 'hero',
   cameraVersion: 0,
+  cameraFocus: null,
   setCameraPreset: (cameraPreset) =>
-    set((s) => ({ cameraPreset, cameraVersion: s.cameraVersion + 1 })),
+    set((s) => ({ cameraPreset, cameraFocus: null, cameraVersion: s.cameraVersion + 1 })),
+  focusCamera: (pos, target) =>
+    set((s) => ({ cameraFocus: { pos, target }, cameraVersion: s.cameraVersion + 1 })),
   venueEnvironment: 'indoor',
   setVenueEnvironment: (venueEnvironment) => set({ venueEnvironment }),
   timeOfDay: 'evening',
@@ -1533,7 +1575,20 @@ export const useEventStore = create<EventState>((set) => ({
   backCurtainHeight: 11,
   customPanels: [],
   selectedPanelId: null,
-  selectPanel: (selectedPanelId) => set({ selectedPanelId }),
+  selectPanel: (selectedPanelId) =>
+    set((s) => {
+      if (!selectedPanelId) return { selectedPanelId: null };
+      const p = s.customPanels.find((cp) => cp.id === selectedPanelId);
+      if (!p) return { selectedPanelId };
+      return {
+        selectedPanelId,
+        cameraFocus: {
+          pos: [p.x * 0.75, s.stageHeight + p.height * 0.55, 3.8],
+          target: [p.x, s.stageHeight + p.height * 0.48, -10 - s.stageDepth / 2 + 1.8],
+        },
+        cameraVersion: s.cameraVersion + 1,
+      };
+    }),
   addCustomPanel: (kind) =>
     set((s) => {
       const base = PANEL_DEFAULTS[kind];
@@ -1696,7 +1751,22 @@ export const useEventStore = create<EventState>((set) => ({
 
   props: INITIAL_PROPS,
   selectedPropId: null,
-  selectProp: (selectedPropId) => set({ selectedPropId }),
+  selectProp: (selectedPropId) =>
+    set((s) => {
+      if (!selectedPropId) return { selectedPropId: null };
+      const prop = s.props.find((p) => p.id === selectedPropId);
+      if (!prop) return { selectedPropId };
+      const worldZ = -10 + prop.z;
+      const focusY = s.stageHeight + (prop.type === 'butterfly-wing' ? 2.6 : 1.8);
+      return {
+        selectedPropId,
+        cameraFocus: {
+          pos: [prop.x + (prop.x >= 0 ? 1.8 : -1.8), focusY + 1.6, worldZ + 7.2],
+          target: [prop.x, focusY, worldZ],
+        },
+        cameraVersion: s.cameraVersion + 1,
+      };
+    }),
   addProp: (type) =>
     set((s) => {
       const base = PROP_DEFAULTS[type];
@@ -1708,9 +1778,16 @@ export const useEventStore = create<EventState>((set) => ({
         x: jitterX,
         z: jitterZ,
       };
+      const worldZ = -10 + newProp.z;
+      const focusY = s.stageHeight + (type === 'butterfly-wing' ? 2.6 : 1.8);
       return {
         props: [...s.props, newProp],
         selectedPropId: newProp.id,
+        cameraFocus: {
+          pos: [newProp.x + 1.5, focusY + 1.8, worldZ + 7.5],
+          target: [newProp.x, focusY, worldZ],
+        },
+        cameraVersion: s.cameraVersion + 1,
       };
     }),
   updateProp: (id, patch) =>

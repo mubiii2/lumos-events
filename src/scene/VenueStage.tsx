@@ -13,6 +13,7 @@ import {
   getCheckeredVinylTexture,
 } from './proceduralTextures';
 import { OutdoorVenue3D } from './OutdoorVenue3D';
+import { IndoorVenue3D } from './IndoorVenue3D';
 
 function getScenePalette(env: VenueEnvironment, time: TimeOfDay) {
   if (env === 'outdoor') {
@@ -180,7 +181,7 @@ export const VenueStage: React.FC = () => {
   return (
     <group>
       <color attach="background" args={[palette.bg]} />
-      <fog attach="fog" args={[palette.fog, venueEnvironment === 'outdoor' ? 56 : 48, 128]} />
+      <fog attach="fog" args={[palette.fog, venueEnvironment === 'outdoor' ? 75 : 58, 170]} />
 
       {/* ==================== FLOOR (CONSTANT MATERIAL — ONLY LIGHTING CHANGES!) ==================== */}
       <mesh
@@ -192,7 +193,7 @@ export const VenueStage: React.FC = () => {
           selectProp(null);
         }}
       >
-        <planeGeometry args={[140, 140]} />
+        <planeGeometry args={[240, 240]} />
         {venueEnvironment === 'outdoor' ? (
           <meshStandardMaterial
             key="outdoor-lawn"
@@ -216,26 +217,9 @@ export const VenueStage: React.FC = () => {
         )}
       </mesh>
 
-      {/* ==================== SIMPLE CLEAN INDOOR ROOM (CONSTANT WARM OFF-WHITE PAINT) ==================== */}
+      {/* ==================== LUXURY INDOOR BALLROOM (CONSTANT ALABASTER WALLS) ==================== */}
       {venueEnvironment === 'indoor' && (
-        <group>
-          <mesh position={[0, 12, stageCenterZ - stageDepth / 2 - 5]} receiveShadow>
-            <boxGeometry args={[76, 24, 0.8]} />
-            <meshStandardMaterial color="#e8e3d9" roughness={0.86} metalness={0.02} />
-          </mesh>
-          <mesh position={[-38, 12, 8]} receiveShadow>
-            <boxGeometry args={[0.8, 24, 72]} />
-            <meshStandardMaterial color="#e8e3d9" roughness={0.88} metalness={0.02} />
-          </mesh>
-          <mesh position={[38, 12, 8]} receiveShadow>
-            <boxGeometry args={[0.8, 24, 72]} />
-            <meshStandardMaterial color="#e8e3d9" roughness={0.88} metalness={0.02} />
-          </mesh>
-          <mesh position={[0, 0.25, stageCenterZ - stageDepth / 2 - 4.55]}>
-            <boxGeometry args={[76, 0.5, 0.14]} />
-            <meshStandardMaterial color="#d4ccc0" roughness={0.65} />
-          </mesh>
-        </group>
+        <IndoorVenue3D timeOfDay={timeOfDay} stageDepth={stageDepth} />
       )}
 
       {/* ==================== LUXURY OUTDOOR ESTATE GARDEN VENUE ==================== */}

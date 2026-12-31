@@ -82,7 +82,7 @@ const OutdoorSkyDome: React.FC<{ time: TimeOfDay }> = ({ time }) => {
   const skyTex = useMemo(() => createSkyTexture(time), [time]);
   return (
     <mesh position={[0, -4, 0]} renderOrder={-10}>
-      <sphereGeometry args={[128, 32, 24]} />
+      <sphereGeometry args={[175, 36, 24]} />
       <meshBasicMaterial map={skyTex} side={THREE.BackSide} depthWrite={false} fog={false} />
     </mesh>
   );

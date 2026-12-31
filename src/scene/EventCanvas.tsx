@@ -173,7 +173,7 @@ export const EventCanvas: React.FC<EventCanvasProps> = ({ canvasContainerRef }) 
         shadows
         dpr={[1, 2]}
         gl={{ preserveDrawingBuffer: true, antialias: true, localClippingEnabled: true }}
-        camera={{ position: CAMERA_TARGETS.hero.pos, fov: 44, near: 0.2, far: 180 }}
+        camera={{ position: CAMERA_TARGETS.hero.pos, fov: 44, near: 0.2, far: 520 }}
       >
         <LightingRig env={venueEnvironment} time={timeOfDay} />
         <VenueStage />

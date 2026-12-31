@@ -254,16 +254,40 @@ const BACK_CURTAIN_OPTIONS: { id: BackCurtainType; label: string; desc: string }
   { id: 'satin-shimmer', label: 'Satin Shimmer', desc: 'Metallic sheen' },
 ];
 
-const PROP_CATALOG: { type: PropType; label: string; emoji: string }[] = [
-  { type: 'plinth', label: 'Fluted Plinth', emoji: '🏛️' },
-  { type: 'cake', label: '3-Tier Cake', emoji: '🎂' },
-  { type: 'marquee', label: 'Marquee Number', emoji: '✨' },
-  { type: 'butterfly-wing', label: 'Butterfly Wing', emoji: '🦋' },
-  { type: 'sofa', label: 'Velvet Loveseat', emoji: '🛋️' },
-  { type: 'floral-urn', label: 'Floral Stand', emoji: '💐' },
-  { type: 'champagne-tower', label: 'Champagne Tower', emoji: '🥂' },
-  { type: 'gift-stack', label: 'Gift Boxes', emoji: '🎁' },
-  { type: 'spotlight', label: 'Floor Uplight', emoji: '🔦' },
+const PROP_CATALOG: {
+  type: PropType;
+  label: string;
+  desc: string;
+  emoji: string;
+  cat: 'stands' | 'florals' | 'kids' | 'seating';
+}[] = [
+  // Tables & Stands
+  { type: 'plinth', label: 'Fluted Plinth', desc: 'Cylinder display stand', emoji: '🏛️', cat: 'stands' },
+  { type: 'acrylic-plinth', label: 'Clear Acrylic Plinth', desc: 'Glass & gold pedestal', emoji: '🧊', cat: 'stands' },
+  { type: 'cake', label: '3-Tier Cake', desc: 'Auto-stacks on plinths', emoji: '🎂', cat: 'stands' },
+  { type: 'cake-stand', label: 'Dessert Stand', desc: '2-tier macaron stand', emoji: '🧁', cat: 'stands' },
+  { type: 'dessert-cart', label: 'Candy / Dessert Cart', desc: 'Awning cart on wheels', emoji: '🛒', cat: 'stands' },
+  { type: 'champagne-tower', label: 'Champagne Tower', desc: 'Lit coupe glass tower', emoji: '🥂', cat: 'stands' },
+
+  // Florals & Lights
+  { type: 'floral-urn', label: 'Floral Column Stand', desc: 'Tall gold flower urn', emoji: '💐', cat: 'florals' },
+  { type: 'floral-meadow', label: 'Floor Floral Meadow', desc: 'Lush ground rose runner', emoji: '🌸', cat: 'florals' },
+  { type: 'pampas-vase', label: 'Pampas Grass Urn', desc: 'Boho ceramic & plumes', emoji: '🌾', cat: 'florals' },
+  { type: 'candle-cluster', label: 'Glass Pillar Candles', desc: 'Trio glowing hurricanes', emoji: '🕯️', cat: 'florals' },
+  { type: 'lantern-set', label: 'Gold Floor Lanterns', desc: 'Candlelit lantern pair', emoji: '🏮', cat: 'florals' },
+  { type: 'spotlight', label: 'Floor Uplight', desc: 'Stage accent beam', emoji: '🔦', cat: 'florals' },
+
+  // Kids & Statement
+  { type: 'marquee', label: 'Marquee Number', desc: '3D lit Edison letters', emoji: '✨', cat: 'kids' },
+  { type: 'teddy-bear', label: 'Giant Plush Teddy', desc: 'Seated 1st-bday bear', emoji: '🧸', cat: 'kids' },
+  { type: 'butterfly-wing', label: 'Butterfly Wing', desc: 'Laser-cut giant wing', emoji: '🦋', cat: 'kids' },
+  { type: 'crescent-lamp', label: 'Glowing Moon Lamp', desc: 'LED crescent floor lamp', emoji: '🌙', cat: 'kids' },
+  { type: 'gift-stack', label: 'Luxury Gift Boxes', desc: 'Ribbon-wrapped stack', emoji: '🎁', cat: 'kids' },
+
+  // Seating & Signs
+  { type: 'sofa', label: 'Velvet Loveseat', desc: 'VIP tufted stage sofa', emoji: '🛋️', cat: 'seating' },
+  { type: 'peacock-chair', label: 'Boho Peacock Chair', desc: 'Rattan throne chair', emoji: '🪑', cat: 'seating' },
+  { type: 'welcome-easel', label: 'Welcome Sign Easel', desc: 'Gold A-frame & arch', emoji: '🖼️', cat: 'seating' },
 ];
 
 const BUILDER_STEPS = [
@@ -281,6 +305,7 @@ export const StudioSidebar: React.FC = () => {
   const [themeFilter, setThemeFilter] = useState<'all' | 'kids' | 'milestone' | 'ceremony'>('all');
   const [backdropSubTab, setBackdropSubTab] = useState<'templates' | 'custom' | 'curtain'>('templates');
   const [balloonSubTab, setBalloonSubTab] = useState<'colors' | 'shape' | 'stickers'>('colors');
+  const [propCategory, setPropCategory] = useState<'all' | 'stands' | 'florals' | 'kids' | 'seating'>('all');
   const [showFinePos, setShowFinePos] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoSummary, setPhotoSummary] = useState<string | null>(null);
@@ -361,17 +386,16 @@ export const StudioSidebar: React.FC = () => {
     }
   }, [studioMode, builderStep]);
 
-  // Signage
-  const neonEnabled = useEventStore((s) => s.neonEnabled);
-  const signStyle = useEventStore((s) => s.signStyle);
-  const signFont = useEventStore((s) => s.signFont);
-  const neonText = useEventStore((s) => s.neonText);
-  const signSubtext = useEventStore((s) => s.signSubtext);
-  const neonColor = useEventStore((s) => s.neonColor);
-  const neonScale = useEventStore((s) => s.neonScale);
-  const neonOffsetX = useEventStore((s) => s.neonOffsetX);
-  const neonHeightOffset = useEventStore((s) => s.neonHeightOffset);
-  const setNeon = useEventStore((s) => s.setNeon);
+  // Signage (Unlimited Multi-Sign Layers)
+  const signItems = useEventStore((s) => s.signItems);
+  const selectedSignId = useEventStore((s) => s.selectedSignId);
+  const addSignItem = useEventStore((s) => s.addSignItem);
+  const selectSignItem = useEventStore((s) => s.selectSignItem);
+  const updateSignItem = useEventStore((s) => s.updateSignItem);
+  const duplicateSignItem = useEventStore((s) => s.duplicateSignItem);
+  const removeSignItem = useEventStore((s) => s.removeSignItem);
+  const activeSign =
+    signItems.find((si) => si.id === selectedSignId) || signItems[0] || null;
 
   // Balloons
   const balloonsEnabled = useEventStore((s) => s.balloonsEnabled);
@@ -1527,40 +1551,112 @@ export const StudioSidebar: React.FC = () => {
                   </div>
                 )}
 
-                {/* ==================== STEP 3: CENTER SIGNAGE ==================== */}
+                {/* ==================== STEP 3: CENTER SIGNAGE (UNLIMITED MULTI-SIGN LAYERS) ==================== */}
                 {builderStep === 2 && (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
-                      <div>
-                        <div className="font-semibold text-white">Center Text & Signage</div>
-                        <div className="text-[10px] text-white/50">Contour neon boards & die-cut vinyl stickers</div>
+                    {/* 1-Tap Add Buttons */}
+                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="font-semibold text-white">Add Multiple Signs</div>
+                          <div className="text-[10px] text-white/50">
+                            Mix Neon Lights & Vinyl Stickers freely ({signItems.length} active)
+                          </div>
+                        </div>
                       </div>
-                      <button
-                        onClick={() => setNeon({ neonEnabled: !neonEnabled })}
-                        className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold uppercase cursor-pointer ${
-                          neonEnabled ? 'bg-[#d4af37] text-[#08080c]' : 'bg-white/10 text-white/50'
-                        }`}
-                      >
-                        {neonEnabled ? 'ON' : 'OFF'}
-                      </button>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          onClick={() => addSignItem('neon')}
+                          className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-[#d4af37]/18 hover:bg-[#d4af37]/28 border border-[#d4af37]/50 text-[#f7e7b4] text-[11px] font-semibold transition cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Neon Light</span>
+                        </button>
+                        <button
+                          onClick={() => addSignItem('vinyl-sticker')}
+                          className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white/90 text-[11px] font-semibold transition cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Vinyl Sticker</span>
+                        </button>
+                      </div>
                     </div>
 
-                    {neonEnabled && (
-                      <>
-                        <div className="grid grid-cols-2 gap-2">
+                    {/* Active Sign Layers Strip */}
+                    {signItems.length > 0 ? (
+                      <div className="space-y-1.5">
+                        <span className="block text-[10px] uppercase tracking-wider text-white/45 font-medium">
+                          Your Signs (Tap to Edit)
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {signItems.map((si, idx) => {
+                            const isSel = activeSign?.id === si.id;
+                            return (
+                              <button
+                                key={si.id}
+                                onClick={() => selectSignItem(si.id)}
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] transition cursor-pointer ${
+                                  isSel
+                                    ? 'bg-[#d4af37]/22 border-[#d4af37]/70 text-[#f7e7b4] font-semibold'
+                                    : 'bg-white/[0.03] border-white/10 text-white/70 hover:bg-white/[0.07]'
+                                }`}
+                              >
+                                <span>{si.style === 'neon' ? '✨' : '🏷️'}</span>
+                                <span className="max-w-[110px] truncate">
+                                  {si.text.trim() || `Sign ${idx + 1}`}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="p-4 rounded-xl bg-white/[0.02] border border-dashed border-white/15 text-center text-[11px] text-white/50">
+                        No signs added yet. Tap <strong>+ Neon Light</strong> or{' '}
+                        <strong>+ Vinyl Sticker</strong> above!
+                      </div>
+                    )}
+
+                    {/* Active Sign Editor */}
+                    {activeSign && (
+                      <div className="p-3.5 rounded-xl bg-white/[0.03] border border-[#d4af37]/30 space-y-3.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-[#f7e7b4]">
+                            Editing: {activeSign.style === 'neon' ? 'Neon Hanging' : 'Vinyl Sticker'}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => duplicateSignItem(activeSign.id)}
+                              title="Duplicate Sign"
+                              className="p-1.5 rounded-lg bg-black/35 text-white/75 hover:text-[#f4df9e] cursor-pointer"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => removeSignItem(activeSign.id)}
+                              title="Delete Sign"
+                              className="p-1.5 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/35 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Switch style of this sign */}
+                        <div className="grid grid-cols-2 gap-1.5">
                           {(
                             [
-                              ['neon', 'Neon Hanging'],
-                              ['vinyl-sticker', 'Vinyl Sticker'],
+                              ['neon', '✨ Neon Hanging'],
+                              ['vinyl-sticker', '🏷️ Vinyl Sticker'],
                             ] as [SignStyle, string][]
                           ).map(([st, lbl]) => (
                             <button
                               key={st}
-                              onClick={() => setNeon({ signStyle: st })}
-                              className={`py-2 px-3 rounded-xl text-[11px] font-medium border cursor-pointer transition ${
-                                signStyle === st
+                              onClick={() => updateSignItem(activeSign.id, { style: st })}
+                              className={`py-1.5 px-2.5 rounded-xl text-[11px] font-medium border cursor-pointer transition ${
+                                activeSign.style === st
                                   ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
-                                  : 'bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/[0.07]'
+                                  : 'bg-black/25 border-white/10 text-white/70 hover:bg-white/[0.07]'
                               }`}
                             >
                               {lbl}
@@ -1568,26 +1664,29 @@ export const StudioSidebar: React.FC = () => {
                           ))}
                         </div>
 
+                        {/* Text Inputs + Quick Phrases */}
                         <div className="space-y-2">
                           <input
                             type="text"
-                            value={neonText}
+                            value={activeSign.text}
                             maxLength={24}
-                            onChange={(e) => setNeon({ neonText: e.target.value })}
+                            onChange={(e) => updateSignItem(activeSign.id, { text: e.target.value })}
                             placeholder="Main text (e.g. Happy Birthday)"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-xs text-white focus:border-[#d4af37] outline-none"
+                            className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white focus:border-[#d4af37] outline-none"
                           />
-                          {signStyle === 'vinyl-sticker' && (
+                          {activeSign.style === 'vinyl-sticker' && (
                             <input
                               type="text"
-                              value={signSubtext}
+                              value={activeSign.subtext}
                               maxLength={18}
-                              onChange={(e) => setNeon({ signSubtext: e.target.value })}
+                              onChange={(e) =>
+                                updateSignItem(activeSign.id, { subtext: e.target.value })
+                              }
                               placeholder="Second line (e.g. LUMOS, TURNS ONE)"
-                              className="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white focus:border-[#d4af37] outline-none"
+                              className="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white focus:border-[#d4af37] outline-none"
                             />
                           )}
-                          <div className="flex flex-wrap gap-1.5 pt-1">
+                          <div className="flex flex-wrap gap-1.5 pt-0.5">
                             {[
                               'Happy Birthday',
                               'Bride to Be',
@@ -1600,8 +1699,8 @@ export const StudioSidebar: React.FC = () => {
                             ].map((txt) => (
                               <button
                                 key={txt}
-                                onClick={() => setNeon({ neonText: txt })}
-                                className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#d4af37]/20 text-[10px] text-white/75 cursor-pointer"
+                                onClick={() => updateSignItem(activeSign.id, { text: txt })}
+                                className="px-2 py-1 rounded-lg bg-white/5 hover:bg-[#d4af37]/20 text-[10px] text-white/75 cursor-pointer"
                               >
                                 {txt}
                               </button>
@@ -1609,22 +1708,23 @@ export const StudioSidebar: React.FC = () => {
                           </div>
                         </div>
 
+                        {/* Font Style */}
                         <div>
-                          <span className="block text-white/75 font-medium mb-2">
+                          <span className="block text-[10.5px] text-white/70 font-medium mb-1.5">
                             Font Style (Cursive & Non-Cursive)
                           </span>
                           <div className="grid grid-cols-2 gap-1.5">
                             {(Object.keys(SIGN_FONT_MAP) as SignFont[]).map((fKey) => {
                               const fInfo = SIGN_FONT_MAP[fKey];
-                              const active = signFont === fKey;
+                              const active = activeSign.font === fKey;
                               return (
                                 <button
                                   key={fKey}
-                                  onClick={() => setNeon({ signFont: fKey })}
-                                  className={`py-2 px-2.5 rounded-xl border text-left transition cursor-pointer ${
+                                  onClick={() => updateSignItem(activeSign.id, { font: fKey })}
+                                  className={`py-1.5 px-2.5 rounded-xl border text-left transition cursor-pointer ${
                                     active
                                       ? 'bg-[#d4af37]/20 border-[#d4af37]/60 text-[#f7e7b4]'
-                                      : 'bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/[0.07]'
+                                      : 'bg-black/25 border-white/10 text-white/75 hover:bg-white/[0.07]'
                                   }`}
                                 >
                                   <div
@@ -1642,10 +1742,11 @@ export const StudioSidebar: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+                        {/* Color + Size + Position */}
+                        <div className="space-y-2.5 pt-1">
                           <div>
                             <span className="block text-[10.5px] text-white/65 mb-1.5">
-                              {signStyle === 'vinyl-sticker' ? 'Sticker Color' : 'Neon / Text Color'}
+                              {activeSign.style === 'vinyl-sticker' ? 'Sticker Color' : 'Neon Glow Color'}
                             </span>
                             <div className="flex flex-wrap gap-1.5">
                               {[
@@ -1656,10 +1757,10 @@ export const StudioSidebar: React.FC = () => {
                               ].map((c) => (
                                 <button
                                   key={c.hex}
-                                  onClick={() => setNeon({ neonColor: c.hex })}
+                                  onClick={() => updateSignItem(activeSign.id, { color: c.hex })}
                                   title={c.name}
                                   className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
-                                    neonColor === c.hex ? 'border-white scale-115' : 'border-white/20'
+                                    activeSign.color === c.hex ? 'border-white scale-115' : 'border-white/20'
                                   }`}
                                   style={{ backgroundColor: c.hex }}
                                 />
@@ -1667,72 +1768,76 @@ export const StudioSidebar: React.FC = () => {
                             </div>
                           </div>
 
-                          <div className="space-y-2.5 pt-1">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10.5px] text-white/65 font-medium">
-                                Position & Size (Clipped to Backdrop)
-                              </span>
-                              {(neonOffsetX !== 0 || neonHeightOffset !== 0.25) && (
-                                <button
-                                  onClick={() => setNeon({ neonOffsetX: 0, neonHeightOffset: 0.25 })}
-                                  className="text-[10px] text-[#f4df9e] hover:underline cursor-pointer"
-                                >
-                                  Center
-                                </button>
-                              )}
+                          <div className="flex items-center justify-between pt-1">
+                            <span className="text-[10.5px] text-white/65 font-medium">
+                              Position & Size (Clipped to Backdrop)
+                            </span>
+                            {(activeSign.offsetX !== 0 || activeSign.offsetY !== 0.25) && (
+                              <button
+                                onClick={() =>
+                                  updateSignItem(activeSign.id, { offsetX: 0, offsetY: 0.25 })
+                                }
+                                className="text-[10px] text-[#f4df9e] hover:underline cursor-pointer"
+                              >
+                                Center
+                              </button>
+                            )}
+                          </div>
+                          <div>
+                            <div className="flex justify-between text-[10px] text-white/60 mb-1">
+                              <span>Size</span>
+                              <span>{Math.round(activeSign.scale * 100)}%</span>
                             </div>
+                            <input
+                              type="range"
+                              min={0.45}
+                              max={1.5}
+                              step={0.05}
+                              value={activeSign.scale}
+                              onChange={(e) =>
+                                updateSignItem(activeSign.id, { scale: Number(e.target.value) })
+                              }
+                              className="w-full"
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-3">
                             <div>
                               <div className="flex justify-between text-[10px] text-white/60 mb-1">
-                                <span>Size</span>
-                                <span>{Math.round(neonScale * 100)}%</span>
+                                <span>Position X</span>
+                                <span>{activeSign.offsetX.toFixed(1)} ft</span>
                               </div>
                               <input
                                 type="range"
-                                min={0.55}
-                                max={1.5}
-                                step={0.05}
-                                value={neonScale}
-                                onChange={(e) => setNeon({ neonScale: Number(e.target.value) })}
+                                min={-5.5}
+                                max={5.5}
+                                step={0.1}
+                                value={activeSign.offsetX}
+                                onChange={(e) =>
+                                  updateSignItem(activeSign.id, { offsetX: Number(e.target.value) })
+                                }
                                 className="w-full"
                               />
                             </div>
-                            <div className="grid grid-cols-2 gap-3">
-                              <div>
-                                <div className="flex justify-between text-[10px] text-white/60 mb-1">
-                                  <span>Position X</span>
-                                  <span>{neonOffsetX.toFixed(1)} ft</span>
-                                </div>
-                                <input
-                                  type="range"
-                                  min={-5.5}
-                                  max={5.5}
-                                  step={0.1}
-                                  value={neonOffsetX}
-                                  onChange={(e) => setNeon({ neonOffsetX: Number(e.target.value) })}
-                                  className="w-full"
-                                />
+                            <div>
+                              <div className="flex justify-between text-[10px] text-white/60 mb-1">
+                                <span>Position Y</span>
+                                <span>{activeSign.offsetY.toFixed(1)} ft</span>
                               </div>
-                              <div>
-                                <div className="flex justify-between text-[10px] text-white/60 mb-1">
-                                  <span>Position Y</span>
-                                  <span>{neonHeightOffset.toFixed(1)} ft</span>
-                                </div>
-                                <input
-                                  type="range"
-                                  min={-2.5}
-                                  max={2.8}
-                                  step={0.1}
-                                  value={neonHeightOffset}
-                                  onChange={(e) =>
-                                    setNeon({ neonHeightOffset: Number(e.target.value) })
-                                  }
-                                  className="w-full"
-                                />
-                              </div>
+                              <input
+                                type="range"
+                                min={-2.5}
+                                max={2.8}
+                                step={0.1}
+                                value={activeSign.offsetY}
+                                onChange={(e) =>
+                                  updateSignItem(activeSign.id, { offsetY: Number(e.target.value) })
+                                }
+                                className="w-full"
+                              />
                             </div>
                           </div>
                         </div>
-                      </>
+                      </div>
                     )}
                   </div>
                 )}
@@ -2333,26 +2438,61 @@ export const StudioSidebar: React.FC = () => {
                   </div>
                 )}
 
-                {/* ==================== STEP 5: STAGE PROPS ==================== */}
+                {/* ==================== STEP 5: STAGE PROPS (VISUAL CATEGORIZED BROWSER) ==================== */}
                 {builderStep === 4 && (
-                  <div className="space-y-5">
-                    <div>
-                      <span className="block text-white/80 font-medium mb-2">Tap to Add Props</span>
-                      <div className="grid grid-cols-2 gap-2">
-                        {PROP_CATALOG.map((item) => (
-                          <button
-                            key={item.type}
-                            onClick={() => addProp(item.type)}
-                            className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-[#d4af37]/15 border border-white/10 hover:border-[#d4af37]/45 text-left transition cursor-pointer"
-                          >
-                            <span>{item.emoji}</span>
-                            <span className="text-[11px] text-white/85 flex-1 truncate">{item.label}</span>
-                            <Plus className="w-3.5 h-3.5 text-[#d4af37]" />
-                          </button>
-                        ))}
-                      </div>
+                  <div className="space-y-4">
+                    {/* Quick Category Filter Pills */}
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                      {(
+                        [
+                          ['all', `All (${PROP_CATALOG.length})`],
+                          ['stands', 'Tables & Stands'],
+                          ['florals', 'Florals & Lights'],
+                          ['kids', 'Kids & Statement'],
+                          ['seating', 'Seating & Signs'],
+                        ] as const
+                      ).map(([catId, label]) => (
+                        <button
+                          key={catId}
+                          onClick={() => setPropCategory(catId)}
+                          className={`px-2.5 py-1.5 rounded-full text-[10.5px] font-medium border shrink-0 transition cursor-pointer ${
+                            propCategory === catId
+                              ? 'bg-[#d4af37] text-[#08080c] border-[#f4df9e] font-semibold'
+                              : 'bg-white/[0.04] text-white/70 border-white/10 hover:text-white'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
                     </div>
 
+                    {/* Visual 2-Column Prop Cards */}
+                    <div className="grid grid-cols-2 gap-2">
+                      {PROP_CATALOG.filter(
+                        (item) => propCategory === 'all' || item.cat === propCategory
+                      ).map((item) => (
+                        <button
+                          key={item.type}
+                          onClick={() => addProp(item.type)}
+                          className="group flex items-start gap-2.5 p-2.5 rounded-xl bg-white/[0.03] hover:bg-[#d4af37]/15 border border-white/10 hover:border-[#d4af37]/50 text-left transition cursor-pointer"
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-black/35 border border-white/10 flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition">
+                            {item.emoji}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[11px] font-semibold text-white/90 truncate">
+                              {item.label}
+                            </div>
+                            <div className="text-[9.5px] text-white/45 leading-tight truncate mt-0.5">
+                              {item.desc}
+                            </div>
+                          </div>
+                          <Plus className="w-3.5 h-3.5 text-[#d4af37] shrink-0 mt-0.5" />
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Selected Prop Quick Editor */}
                     {selectedProp && (
                       <div className="p-3.5 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/40 space-y-3">
                         <div className="flex items-center justify-between">
@@ -2360,17 +2500,40 @@ export const StudioSidebar: React.FC = () => {
                           <div className="flex items-center gap-1">
                             <button
                               onClick={() => duplicateProp(selectedProp.id)}
+                              title="Duplicate"
                               className="p-1.5 rounded-lg bg-black/35 text-white/75 hover:text-[#f4df9e] cursor-pointer"
                             >
                               <Copy className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => removeProp(selectedProp.id)}
+                              title="Delete"
                               className="p-1.5 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/35 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
+                        </div>
+
+                        {/* 1-Tap Quick Placement Shortcuts */}
+                        <div className="grid grid-cols-5 gap-1">
+                          {(
+                            [
+                              ['Left', { x: -4.2 }],
+                              ['Center', { x: 0 }],
+                              ['Right', { x: 4.2 }],
+                              ['Front', { z: 2.6 }],
+                              ['Back', { z: 0.4 }],
+                            ] as [string, Partial<typeof selectedProp>][]
+                          ).map(([lbl, patch]) => (
+                            <button
+                              key={lbl}
+                              onClick={() => updateProp(selectedProp.id, patch)}
+                              className="py-1 rounded-lg bg-black/35 hover:bg-[#d4af37]/25 border border-white/10 text-[9.5px] text-white/80 cursor-pointer"
+                            >
+                              {lbl}
+                            </button>
+                          ))}
                         </div>
 
                         {selectedProp.type === 'plinth' && (

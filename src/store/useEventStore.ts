@@ -120,6 +120,18 @@ export type SignFont =
   | 'modern'
   | 'bold';
 
+export interface SignItem {
+  id: string;
+  style: SignStyle;
+  font: SignFont;
+  text: string;
+  subtext: string;
+  color: string;
+  scale: number;
+  offsetX: number;
+  offsetY: number;
+}
+
 export type PropType =
   | 'plinth'
   | 'cake'
@@ -129,7 +141,18 @@ export type PropType =
   | 'spotlight'
   | 'gift-stack'
   | 'champagne-tower'
-  | 'butterfly-wing';
+  | 'butterfly-wing'
+  | 'cake-stand'
+  | 'dessert-cart'
+  | 'welcome-easel'
+  | 'teddy-bear'
+  | 'floral-meadow'
+  | 'candle-cluster'
+  | 'lantern-set'
+  | 'peacock-chair'
+  | 'acrylic-plinth'
+  | 'crescent-lamp'
+  | 'pampas-vase';
 
 export type PlinthStyle = 'fluted' | 'smooth' | 'wood-bark' | 'velvet';
 
@@ -301,7 +324,15 @@ export interface EventState {
   removeBalloonCluster: (id: string) => void;
   resetGarlandShape: () => void;
 
-  // Center Signage (Neon / Vinyl Sticker / Name Plaque / Combo)
+  // Center Signage (Unlimited Neon Lights & Vinyl Stickers!)
+  signItems: SignItem[];
+  selectedSignId: string | null;
+  addSignItem: (style: SignStyle) => void;
+  selectSignItem: (id: string | null) => void;
+  updateSignItem: (id: string, patch: Partial<SignItem>) => void;
+  duplicateSignItem: (id: string) => void;
+  removeSignItem: (id: string) => void;
+  // Legacy primary sign fields (kept in sync for presets & quote summary)
   neonEnabled: boolean;
   signStyle: SignStyle;
   signFont: SignFont;
@@ -465,6 +496,105 @@ const PROP_DEFAULTS: Record<PropType, Omit<StageProp, 'id'>> = {
     rotationY: 18,
     scale: 1,
     color: '#f8d0d8',
+  },
+  'cake-stand': {
+    type: 'cake-stand',
+    label: 'Tiered Dessert Stand',
+    x: -2.2,
+    z: 1.5,
+    rotationY: 0,
+    scale: 1,
+    color: '#d4af37',
+  },
+  'dessert-cart': {
+    type: 'dessert-cart',
+    label: 'Luxury Candy Cart',
+    x: 4.8,
+    z: 1.2,
+    rotationY: -18,
+    scale: 1,
+    color: '#f7efe4',
+  },
+  'welcome-easel': {
+    type: 'welcome-easel',
+    label: 'Welcome Sign Easel',
+    x: -5.4,
+    z: 2.2,
+    rotationY: 22,
+    scale: 1,
+    color: '#d4af37',
+  },
+  'teddy-bear': {
+    type: 'teddy-bear',
+    label: 'Giant Plush Teddy',
+    x: -3.2,
+    z: 2.0,
+    rotationY: 18,
+    scale: 1,
+    color: '#d7b490',
+  },
+  'floral-meadow': {
+    type: 'floral-meadow',
+    label: 'Floor Floral Meadow',
+    x: 0,
+    z: 2.4,
+    rotationY: 0,
+    scale: 1,
+    color: '#f4c2d7',
+  },
+  'candle-cluster': {
+    type: 'candle-cluster',
+    label: 'Glass Pillar Candles',
+    x: 2.2,
+    z: 2.5,
+    rotationY: 0,
+    scale: 1,
+    color: '#fff3d6',
+  },
+  'lantern-set': {
+    type: 'lantern-set',
+    label: 'Gold Floor Lanterns',
+    x: -4.2,
+    z: 2.4,
+    rotationY: 12,
+    scale: 1,
+    color: '#d4af37',
+  },
+  'peacock-chair': {
+    type: 'peacock-chair',
+    label: 'Boho Peacock Chair',
+    x: 0,
+    z: 1.3,
+    rotationY: 0,
+    scale: 1,
+    color: '#d5b284',
+  },
+  'acrylic-plinth': {
+    type: 'acrylic-plinth',
+    label: 'Clear Acrylic Plinth',
+    x: 2.4,
+    z: 1.6,
+    rotationY: 0,
+    scale: 1,
+    color: '#d4af37',
+  },
+  'crescent-lamp': {
+    type: 'crescent-lamp',
+    label: 'Glowing Moon Lamp',
+    x: 4.5,
+    z: 1.6,
+    rotationY: -15,
+    scale: 1,
+    color: '#ffe5a3',
+  },
+  'pampas-vase': {
+    type: 'pampas-vase',
+    label: 'Pampas Grass Urn',
+    x: -4.4,
+    z: 1.4,
+    rotationY: 0,
+    scale: 1,
+    color: '#e5d5bc',
   },
 };
 
@@ -1825,6 +1955,91 @@ export const useEventStore = create<EventState>((set) => ({
       balloonScale: 1,
     }),
 
+  signItems: [
+    {
+      id: 'sign-1',
+      style: 'neon',
+      font: 'script',
+      text: 'Happy Birthday',
+      subtext: 'LUMOS',
+      color: '#fff4d2',
+      scale: 1,
+      offsetX: 0,
+      offsetY: 0.25,
+    },
+  ],
+  selectedSignId: 'sign-1',
+  addSignItem: (style) =>
+    set((s) => {
+      const idx = s.signItems.length;
+      const newItem: SignItem = {
+        id: `sign-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        style,
+        font: style === 'neon' ? 'script' : 'editorial',
+        text: style === 'neon' ? 'Happy Birthday' : 'LUMOS',
+        subtext: style === 'vinyl-sticker' ? 'CELEBRATE' : '',
+        color: style === 'neon' ? '#fff4d2' : '#d4af37',
+        scale: style === 'vinyl-sticker' ? 0.85 : 1,
+        offsetX: 0,
+        offsetY: idx === 0 ? 0.25 : idx === 1 ? -1.1 : 1.35,
+      };
+      const next = [...s.signItems, newItem];
+      return {
+        signItems: next,
+        selectedSignId: newItem.id,
+        neonEnabled: true,
+        neonText: next[0]?.text ?? '',
+      };
+    }),
+  selectSignItem: (selectedSignId) => set({ selectedSignId }),
+  updateSignItem: (id, patch) =>
+    set((s) => {
+      const next = s.signItems.map((item) => (item.id === id ? { ...item, ...patch } : item));
+      const first = next[0];
+      return {
+        signItems: next,
+        neonEnabled: next.length > 0,
+        ...(first
+          ? {
+              signStyle: first.style,
+              signFont: first.font,
+              neonText: first.text,
+              signSubtext: first.subtext,
+              neonColor: first.color,
+              neonScale: first.scale,
+              neonOffsetX: first.offsetX,
+              neonHeightOffset: first.offsetY,
+            }
+          : {}),
+      };
+    }),
+  duplicateSignItem: (id) =>
+    set((s) => {
+      const found = s.signItems.find((item) => item.id === id);
+      if (!found) return s;
+      const copy: SignItem = {
+        ...found,
+        id: `sign-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        offsetY: Math.max(-2.4, Number((found.offsetY - 1.1).toFixed(1))),
+      };
+      return {
+        signItems: [...s.signItems, copy],
+        selectedSignId: copy.id,
+        neonEnabled: true,
+      };
+    }),
+  removeSignItem: (id) =>
+    set((s) => {
+      const next = s.signItems.filter((item) => item.id !== id);
+      const first = next[0];
+      return {
+        signItems: next,
+        selectedSignId: s.selectedSignId === id ? next[0]?.id ?? null : s.selectedSignId,
+        neonEnabled: next.length > 0,
+        ...(first ? { neonText: first.text } : { neonText: '' }),
+      };
+    }),
+
   neonEnabled: true,
   signStyle: 'neon',
   signFont: 'script',
@@ -1835,7 +2050,30 @@ export const useEventStore = create<EventState>((set) => ({
   neonScale: 1,
   neonOffsetX: 0,
   neonHeightOffset: 0.25,
-  setNeon: (patch) => set((s) => ({ ...s, ...patch })),
+  setNeon: (patch) =>
+    set((s) => {
+      const merged = { ...s, ...patch };
+      // Also sync active primary signItem if edited via legacy setNeon
+      if (s.signItems.length > 0) {
+        const targetId = s.selectedSignId ?? s.signItems[0].id;
+        merged.signItems = s.signItems.map((item) =>
+          item.id === targetId
+            ? {
+                ...item,
+                style: patch.signStyle ?? item.style,
+                font: patch.signFont ?? item.font,
+                text: patch.neonText ?? item.text,
+                subtext: patch.signSubtext ?? item.subtext,
+                color: patch.neonColor ?? item.color,
+                scale: patch.neonScale ?? item.scale,
+                offsetX: patch.neonOffsetX ?? item.offsetX,
+                offsetY: patch.neonHeightOffset ?? item.offsetY,
+              }
+            : item
+        );
+      }
+      return merged;
+    }),
 
   props: INITIAL_PROPS,
   selectedPropId: null,
@@ -1926,6 +2164,23 @@ export const useEventStore = create<EventState>((set) => ({
           : fin === 'chrome'
           ? ['chrome', 'chrome', 'chrome', 'chrome', 'chrome']
           : ['matte', 'chrome', 'pearl', 'matte', 'pearl'];
+      const p = preset.patch;
+      const presetEnabled = p.neonEnabled ?? true;
+      const presetSignItems: SignItem[] = presetEnabled
+        ? [
+            {
+              id: `sign-${preset.id}-1`,
+              style: p.signStyle ?? 'neon',
+              font: p.signFont ?? 'script',
+              text: p.neonText ?? 'Happy Birthday',
+              subtext: p.signSubtext ?? '',
+              color: p.neonColor ?? '#fff4d2',
+              scale: p.neonScale ?? 1,
+              offsetX: p.neonOffsetX ?? 0,
+              offsetY: p.neonHeightOffset ?? 0.25,
+            },
+          ]
+        : [];
       return {
         ...s,
         customPanels: [],
@@ -1938,6 +2193,8 @@ export const useEventStore = create<EventState>((set) => ({
         balloonClusters: [],
         balloonSlotTypes: defaultSlotTypes,
         ...preset.patch,
+        signItems: presetSignItems,
+        selectedSignId: presetSignItems[0]?.id ?? null,
         selectedPanelId: null,
         selectedPropId: null,
       };
@@ -1987,6 +2244,8 @@ export const useEventStore = create<EventState>((set) => ({
       balloonClusters: [],
       balloonAttachments: [],
       neonEnabled: false,
+      signItems: [],
+      selectedSignId: null,
       signStyle: 'neon',
       signFont: 'script',
       neonText: 'Happy Birthday',

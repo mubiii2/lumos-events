@@ -473,6 +473,20 @@ export async function analyzeReferencePhotoTo3D(file: File): Promise<PhotoAnalys
     neonColor: timeOfDay === 'day' && hasPastel ? '#d4af37' : '#fff4d2',
     neonOffsetX: 0,
     neonHeightOffset: 0.35,
+    signItems: [
+      {
+        id: `sign-photo-${Date.now()}`,
+        style: timeOfDay === 'day' && hasPastel ? 'vinyl-sticker' : 'neon',
+        font: hasPastel ? 'brush' : 'script',
+        text: 'Happy Birthday',
+        subtext: 'LUMOS',
+        color: timeOfDay === 'day' && hasPastel ? '#d4af37' : '#fff4d2',
+        scale: 1,
+        offsetX: 0,
+        offsetY: 0.35,
+      },
+    ],
+    selectedSignId: null,
     seatingEnabled: false,
     props: [
       {

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
-import { useEventStore, SignFont } from '../store/useEventStore';
+import { useEventStore, SignFont, SignItem } from '../store/useEventStore';
 
 export const SIGN_FONT_MAP: Record<
   SignFont,
@@ -269,26 +269,20 @@ function renderVinylStickerTexture(
   return tex;
 }
 
-export const Signage3D: React.FC<{ backdropSizeFt: number }> = ({ backdropSizeFt }) => {
-  const neonEnabled = useEventStore((s) => s.neonEnabled);
-  const signStyle = useEventStore((s) => s.signStyle);
-  const signFont = useEventStore((s) => s.signFont);
-  const neonText = useEventStore((s) => s.neonText);
-  const signSubtext = useEventStore((s) => s.signSubtext);
-  const neonColor = useEventStore((s) => s.neonColor);
-  const neonScale = useEventStore((s) => s.neonScale);
-  const neonOffsetX = useEventStore((s) => s.neonOffsetX);
-  const neonHeightOffset = useEventStore((s) => s.neonHeightOffset);
-  const backdropType = useEventStore((s) => s.backdropType);
-  const customPanels = useEventStore((s) => s.customPanels);
-  const stageHeight = useEventStore((s) => s.stageHeight);
-  const stageDepth = useEventStore((s) => s.stageDepth);
-
-  // Trigger clean re-render once Google Fonts finish loading so Canvas2D never uses fallback serif/sans
+/** Renders a single Neon Hanging or Vinyl Sticker sign layer */
+const SingleSignLayer: React.FC<{
+  item: SignItem;
+  layerIndex: number;
+  backdropSizeFt: number;
+  autoBaseWidth: number;
+  frontZ: number;
+  clippingPlanes: THREE.Plane[];
+}> = ({ item, layerIndex, backdropSizeFt, autoBaseWidth, frontZ, clippingPlanes }) => {
   const [fontsVersion, setFontsVersion] = useState(0);
+
   useEffect(() => {
     let active = true;
-    const f = SIGN_FONT_MAP[signFont];
+    const f = SIGN_FONT_MAP[item.font];
     if (document.fonts) {
       document.fonts.load(`${f.weight} 96px ${f.family}`).then(() => {
         if (active) setFontsVersion((v) => v + 1);
@@ -300,10 +294,86 @@ export const Signage3D: React.FC<{ backdropSizeFt: number }> = ({ backdropSizeFt
     return () => {
       active = false;
     };
-  }, [signFont]);
+  }, [item.font]);
 
-  // Auto-size proportionally to the active backdrop!
-  // Chiara center arch is narrower (~0.54 * sizeFt), while Ring/Square/Shimmer are wider (~0.74 * sizeFt)
+  const neonTex = useMemo(() => {
+    if (item.style !== 'neon') return null;
+    return renderNeonTexture(item.text, item.font, item.color);
+  }, [item.style, item.text, item.font, item.color, fontsVersion]);
+
+  const vinylTex = useMemo(() => {
+    if (item.style !== 'vinyl-sticker') return null;
+    return renderVinylStickerTexture(item.text, item.subtext, item.font, item.color);
+  }, [item.style, item.text, item.subtext, item.font, item.color, fontsVersion]);
+
+  useEffect(() => () => neonTex?.dispose(), [neonTex]);
+  useEffect(() => () => vinylTex?.dispose(), [vinylTex]);
+
+  if (!item.text.trim() && !item.subtext.trim()) return null;
+
+  const finalWidth = autoBaseWidth * item.scale;
+  const signY = backdropSizeFt * 0.56 + item.offsetY;
+  const zOffset = frontZ + layerIndex * 0.02;
+
+  return (
+    <group position={[item.offsetX, signY, zOffset]}>
+      {item.style === 'neon' && neonTex && (
+        <group position={[0, 0, 0.04]}>
+          <mesh renderOrder={10 + layerIndex}>
+            <planeGeometry args={[finalWidth, finalWidth * (768 / 1280)]} />
+            <meshBasicMaterial
+              map={neonTex}
+              transparent
+              depthWrite={false}
+              toneMapped={false}
+              clippingPlanes={clippingPlanes}
+              polygonOffset
+              polygonOffsetFactor={-4 - layerIndex}
+              polygonOffsetUnits={-4}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+          {layerIndex < 2 && (
+            <pointLight
+              color={item.color}
+              intensity={3.6}
+              distance={8.5}
+              decay={2}
+              position={[0, 0, 1.0]}
+            />
+          )}
+        </group>
+      )}
+
+      {item.style === 'vinyl-sticker' && vinylTex && (
+        <mesh position={[0, 0, 0.02]} renderOrder={10 + layerIndex}>
+          <planeGeometry args={[finalWidth * 0.96, finalWidth * 0.96 * (640 / 1280)]} />
+          <meshStandardMaterial
+            map={vinylTex}
+            transparent
+            alphaTest={0.02}
+            roughness={0.32}
+            metalness={0.35}
+            depthWrite={false}
+            clippingPlanes={clippingPlanes}
+            polygonOffset
+            polygonOffsetFactor={-4 - layerIndex}
+            polygonOffsetUnits={-4}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      )}
+    </group>
+  );
+};
+
+export const Signage3D: React.FC<{ backdropSizeFt: number }> = ({ backdropSizeFt }) => {
+  const signItems = useEventStore((s) => s.signItems);
+  const backdropType = useEventStore((s) => s.backdropType);
+  const customPanels = useEventStore((s) => s.customPanels);
+  const stageHeight = useEventStore((s) => s.stageHeight);
+  const stageDepth = useEventStore((s) => s.stageDepth);
+
   const autoBaseWidth =
     backdropType === 'chiara-triple' ||
     backdropType === 'arch-square-arch' ||
@@ -317,23 +387,6 @@ export const Signage3D: React.FC<{ backdropSizeFt: number }> = ({ backdropSizeFt
       ? backdropSizeFt * 0.68
       : backdropSizeFt * 0.72;
 
-  const finalWidth = autoBaseWidth * neonScale;
-  const neonY = backdropSizeFt * 0.56 + neonHeightOffset;
-
-  const neonTex = useMemo(() => {
-    if (signStyle !== 'neon') return null;
-    return renderNeonTexture(neonText, signFont, neonColor);
-  }, [signStyle, neonText, signFont, neonColor, fontsVersion]);
-
-  const vinylTex = useMemo(() => {
-    if (signStyle !== 'vinyl-sticker') return null;
-    return renderVinylStickerTexture(neonText, signSubtext, signFont, neonColor);
-  }, [signStyle, neonText, signSubtext, signFont, neonColor, fontsVersion]);
-
-  useEffect(() => () => neonTex?.dispose(), [neonTex]);
-  useEffect(() => () => vinylTex?.dispose(), [vinylTex]);
-
-  // Exact world-space clipping planes matching the active backdrop bounds so signage is cleanly masked inside the backdrop!
   const clippingPlanes = useMemo(() => {
     let minX = -backdropSizeFt * 0.52;
     let maxX = backdropSizeFt * 0.52;
@@ -348,7 +401,12 @@ export const Signage3D: React.FC<{ backdropSizeFt: number }> = ({ backdropSizeFt
         ...customPanels.map((p) => p.x + (p.kind === 'ring' ? p.height * 0.5 : p.width * 0.5))
       );
       maxY = Math.max(...customPanels.map((p) => p.height));
-    } else if (backdropType === 'chiara-triple' || backdropType === 'arch-square-arch' || backdropType === 'wave-square' || backdropType === 'sail-arch-combo') {
+    } else if (
+      backdropType === 'chiara-triple' ||
+      backdropType === 'arch-square-arch' ||
+      backdropType === 'wave-square' ||
+      backdropType === 'sail-arch-combo'
+    ) {
       minX = -backdropSizeFt * 0.62;
       maxX = backdropSizeFt * 0.62;
       maxY = backdropSizeFt;
@@ -370,16 +428,15 @@ export const Signage3D: React.FC<{ backdropSizeFt: number }> = ({ backdropSizeFt
     const worldMaxY = stageHeight + maxY;
 
     return [
-      new THREE.Plane(new THREE.Vector3(1, 0, 0), -minX),       // clip left:  x >= minX
-      new THREE.Plane(new THREE.Vector3(-1, 0, 0), maxX),       // clip right: x <= maxX
-      new THREE.Plane(new THREE.Vector3(0, 1, 0), -worldMinY),  // clip bottom: y >= worldMinY
-      new THREE.Plane(new THREE.Vector3(0, -1, 0), worldMaxY),  // clip top:    y <= worldMaxY
+      new THREE.Plane(new THREE.Vector3(1, 0, 0), -minX),
+      new THREE.Plane(new THREE.Vector3(-1, 0, 0), maxX),
+      new THREE.Plane(new THREE.Vector3(0, 1, 0), -worldMinY),
+      new THREE.Plane(new THREE.Vector3(0, -1, 0), worldMaxY),
     ];
   }, [backdropType, backdropSizeFt, customPanels, stageHeight, stageDepth]);
 
-  if (!neonEnabled || (!neonText.trim() && !signSubtext.trim())) return null;
+  if (!signItems || signItems.length === 0) return null;
 
-  // Exact per-backdrop front clearance so signage ALWAYS sits cleanly on top with ZERO Z-fighting or clipping
   const customMaxZ =
     backdropType === 'none' && customPanels.length > 0
       ? Math.max(...customPanels.map((p) => p.z)) + 0.24
@@ -392,60 +449,21 @@ export const Signage3D: React.FC<{ backdropSizeFt: number }> = ({ backdropSizeFt
       ? Math.max(0.68, backdropSizeFt * 0.085)
       : backdropType === 'shimmer-wall'
       ? 0.36
-      : backdropType === 'chiara-triple'
-      ? signStyle === 'vinyl-sticker'
-        ? 0.22
-        : 0.3
       : 0.3;
 
   return (
-    <group position={[neonOffsetX, neonY, frontZ]}>
-      {/* 1. CONTOUR-CUT CLEAR ACRYLIC NEON BOARD */}
-      {signStyle === 'neon' && neonTex && (
-        <group position={[0, 0, 0.04]}>
-          <mesh renderOrder={10}>
-            <planeGeometry args={[finalWidth, finalWidth * (768 / 1280)]} />
-            <meshBasicMaterial
-              map={neonTex}
-              transparent
-              depthWrite={false}
-              toneMapped={false}
-              clippingPlanes={clippingPlanes}
-              polygonOffset
-              polygonOffsetFactor={-4}
-              polygonOffsetUnits={-4}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
-          <pointLight
-            color={neonColor}
-            intensity={4.2}
-            distance={8.5}
-            decay={2}
-            position={[0, 0, 1.0]}
-          />
-        </group>
-      )}
-
-      {/* 2. FLUSH DIE-CUT VINYL STICKER (Masked cleanly inside the backdrop — zero overflow!) */}
-      {signStyle === 'vinyl-sticker' && vinylTex && (
-        <mesh position={[0, 0, 0.02]} renderOrder={10}>
-          <planeGeometry args={[finalWidth * 0.96, finalWidth * 0.96 * (640 / 1280)]} />
-          <meshStandardMaterial
-            map={vinylTex}
-            transparent
-            alphaTest={0.02}
-            roughness={0.32}
-            metalness={0.35}
-            depthWrite={false}
-            clippingPlanes={clippingPlanes}
-            polygonOffset
-            polygonOffsetFactor={-4}
-            polygonOffsetUnits={-4}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
-      )}
+    <group>
+      {signItems.map((item, idx) => (
+        <SingleSignLayer
+          key={item.id}
+          item={item}
+          layerIndex={idx}
+          backdropSizeFt={backdropSizeFt}
+          autoBaseWidth={autoBaseWidth}
+          frontZ={frontZ}
+          clippingPlanes={clippingPlanes}
+        />
+      ))}
     </group>
   );
 };

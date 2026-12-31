@@ -567,6 +567,486 @@ const PropMesh: React.FC<{
           )}
         </group>
       )}
+
+      {/* 10. TIERED PEDESTAL CAKE / DESSERT STAND */}
+      {prop.type === 'cake-stand' && (
+        <group>
+          <mesh position={[0, 0.08, 0]} castShadow>
+            <cylinderGeometry args={[0.42, 0.5, 0.16, 24]} />
+            <meshStandardMaterial color={prop.color} metalness={0.85} roughness={0.22} />
+          </mesh>
+          <mesh position={[0, 0.65, 0]} castShadow>
+            <cylinderGeometry args={[0.08, 0.11, 1.15, 16]} />
+            <meshStandardMaterial color={prop.color} metalness={0.85} roughness={0.22} />
+          </mesh>
+          <mesh position={[0, 0.68, 0]} castShadow>
+            <cylinderGeometry args={[0.72, 0.72, 0.07, 28]} />
+            <meshStandardMaterial color="#faf7f2" roughness={0.22} metalness={0.08} />
+          </mesh>
+          <mesh position={[0, 1.24, 0]} castShadow>
+            <cylinderGeometry args={[0.52, 0.52, 0.07, 28]} />
+            <meshStandardMaterial color="#faf7f2" roughness={0.22} metalness={0.08} />
+          </mesh>
+          {/* Decorative macarons / cupcakes on tiers */}
+          {[0, 1, 2, 3, 4, 5].map((i) => {
+            const a = (i / 6) * Math.PI * 2;
+            return (
+              <mesh key={`low-${i}`} position={[Math.cos(a) * 0.48, 0.78, Math.sin(a) * 0.48]} castShadow>
+                <cylinderGeometry args={[0.11, 0.11, 0.14, 14]} />
+                <meshStandardMaterial color={i % 2 === 0 ? '#f7b6d2' : '#f5e1a4'} roughness={0.45} />
+              </mesh>
+            );
+          })}
+          {[0, 1, 2, 3].map((i) => {
+            const a = (i / 4) * Math.PI * 2 + 0.4;
+            return (
+              <mesh key={`top-${i}`} position={[Math.cos(a) * 0.28, 1.34, Math.sin(a) * 0.28]} castShadow>
+                <cylinderGeometry args={[0.1, 0.1, 0.14, 14]} />
+                <meshStandardMaterial color={i % 2 === 0 ? '#ffffff' : '#f7b6d2'} roughness={0.4} />
+              </mesh>
+            );
+          })}
+        </group>
+      )}
+
+      {/* 11. LUXURY DESSERT / CANDY CART WITH SCALLOPED AWNING & SPOKED WHEELS */}
+      {prop.type === 'dessert-cart' && (
+        <group>
+          {/* Cart body */}
+          <mesh position={[0, 1.55, 0]} castShadow receiveShadow>
+            <boxGeometry args={[3.2, 1.25, 1.65]} />
+            <meshStandardMaterial color={prop.color} roughness={0.55} />
+          </mesh>
+          {/* Tabletop counter */}
+          <mesh position={[0, 2.22, 0]} castShadow>
+            <boxGeometry args={[3.45, 0.12, 1.85]} />
+            <meshStandardMaterial color="#ffffff" roughness={0.3} />
+          </mesh>
+          {/* 4 slender awning posts */}
+          {[-1.52, 1.52].map((px) =>
+            [-0.78, 0.78].map((pz) => (
+              <mesh key={`cp-${px}-${pz}`} position={[px, 3.65, pz]} castShadow>
+                <cylinderGeometry args={[0.045, 0.045, 2.8, 10]} />
+                <meshStandardMaterial color="#d4af37" metalness={0.82} roughness={0.25} />
+              </mesh>
+            ))
+          )}
+          {/* Pitched scalloped canopy roof */}
+          <mesh position={[0, 5.2, -0.45]} rotation={[0.35, 0, 0]} castShadow>
+            <boxGeometry args={[3.6, 0.09, 1.15]} />
+            <meshStandardMaterial color={prop.color} roughness={0.62} />
+          </mesh>
+          <mesh position={[0, 5.2, 0.45]} rotation={[-0.35, 0, 0]} castShadow>
+            <boxGeometry args={[3.6, 0.09, 1.15]} />
+            <meshStandardMaterial color={prop.color} roughness={0.62} />
+          </mesh>
+          {/* Gold spoked wheels on left side + front legs on right */}
+          {[-0.88, 0.88].map((wz, wi) => (
+            <group key={`wheel-${wi}`} position={[-1.05, 0.78, wz]}>
+              <mesh>
+                <torusGeometry args={[0.74, 0.05, 10, 28]} />
+                <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.24} />
+              </mesh>
+              {[0, 1, 2, 3].map((s) => (
+                <mesh key={s} rotation={[0, 0, (s * Math.PI) / 4]}>
+                  <cylinderGeometry args={[0.02, 0.02, 1.44, 6]} />
+                  <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.24} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+          {[-0.72, 0.72].map((lz, li) => (
+            <mesh key={`leg-${li}`} position={[1.3, 0.46, lz]} castShadow>
+              <cylinderGeometry args={[0.05, 0.05, 0.92, 8]} />
+              <meshStandardMaterial color="#d4af37" metalness={0.82} roughness={0.25} />
+            </mesh>
+          ))}
+          {/* Push handle */}
+          <mesh position={[1.82, 2.25, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.04, 0.04, 1.5, 10]} />
+            <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.22} />
+          </mesh>
+          {/* Dessert trays on counter */}
+          {[-0.9, 0, 0.9].map((tx, ti) => (
+            <mesh key={`tray-${ti}`} position={[tx, 2.42, 0]} castShadow>
+              <cylinderGeometry args={[0.36, 0.36, 0.28, 18]} />
+              <meshStandardMaterial color={ti === 1 ? '#f7b6d2' : '#f5e1a4'} roughness={0.45} />
+            </mesh>
+          ))}
+        </group>
+      )}
+
+      {/* 12. WELCOME SIGN ON ARCHITECTURAL GOLD A-FRAME EASEL */}
+      {prop.type === 'welcome-easel' && (
+        <group>
+          {/* Front two angled legs */}
+          <mesh position={[-0.65, 2.3, 0.2]} rotation={[0.14, 0, -0.14]} castShadow>
+            <cylinderGeometry args={[0.045, 0.055, 4.75, 10]} />
+            <meshStandardMaterial color={prop.color} metalness={0.85} roughness={0.22} />
+          </mesh>
+          <mesh position={[0.65, 2.3, 0.2]} rotation={[0.14, 0, 0.14]} castShadow>
+            <cylinderGeometry args={[0.045, 0.055, 4.75, 10]} />
+            <meshStandardMaterial color={prop.color} metalness={0.85} roughness={0.22} />
+          </mesh>
+          {/* Rear support leg */}
+          <mesh position={[0, 2.2, -0.78]} rotation={[-0.32, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.045, 0.055, 4.65, 10]} />
+            <meshStandardMaterial color={prop.color} metalness={0.85} roughness={0.22} />
+          </mesh>
+          {/* Support shelf bar */}
+          <mesh position={[0, 1.55, 0.36]}>
+            <boxGeometry args={[1.9, 0.09, 0.16]} />
+            <meshStandardMaterial color={prop.color} metalness={0.85} roughness={0.22} />
+          </mesh>
+          {/* Frosted White Arch Welcome Board */}
+          <group position={[0, 2.85, 0.18]} rotation={[-0.14, 0, 0]}>
+            <mesh castShadow>
+              <boxGeometry args={[1.75, 1.75, 0.06]} />
+              <meshStandardMaterial color="#f7f4ee" roughness={0.25} metalness={0.05} />
+            </mesh>
+            <mesh position={[0, 0.875, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+              <cylinderGeometry args={[0.875, 0.875, 0.06, 28, 1, false, 0, Math.PI]} />
+              <meshStandardMaterial color="#f7f4ee" roughness={0.25} metalness={0.05} />
+            </mesh>
+            {/* Gold accent border lines */}
+            <mesh position={[0, 0.15, 0.04]}>
+              <boxGeometry args={[1.15, 0.04, 0.01]} />
+              <meshStandardMaterial color={prop.color} metalness={0.85} roughness={0.25} />
+            </mesh>
+            <mesh position={[0, -0.15, 0.04]}>
+              <boxGeometry args={[0.85, 0.03, 0.01]} />
+              <meshStandardMaterial color={prop.color} metalness={0.85} roughness={0.25} />
+            </mesh>
+          </group>
+        </group>
+      )}
+
+      {/* 13. GIANT SEATED PLUSH TEDDY BEAR (1st Birthday & Baby Shower Signature!) */}
+      {prop.type === 'teddy-bear' && (
+        <group>
+          {/* Plump seated body */}
+          <mesh position={[0, 1.05, 0]} scale={[1.0, 1.15, 0.92]} castShadow>
+            <sphereGeometry args={[0.92, 24, 18]} />
+            <meshStandardMaterial color={prop.color} roughness={0.95} />
+          </mesh>
+          {/* Soft cream belly patch */}
+          <mesh position={[0, 1.0, 0.72]} scale={[0.72, 0.85, 0.32]}>
+            <sphereGeometry args={[0.75, 18, 14]} />
+            <meshStandardMaterial color="#f5eadc" roughness={0.95} />
+          </mesh>
+          {/* Head */}
+          <mesh position={[0, 2.38, 0.08]} castShadow>
+            <sphereGeometry args={[0.74, 24, 18]} />
+            <meshStandardMaterial color={prop.color} roughness={0.95} />
+          </mesh>
+          {/* Snout + cute dark nose + button eyes */}
+          <mesh position={[0, 2.24, 0.72]} scale={[1.0, 0.82, 0.75]}>
+            <sphereGeometry args={[0.28, 16, 12]} />
+            <meshStandardMaterial color="#f5eadc" roughness={0.92} />
+          </mesh>
+          <mesh position={[0, 2.32, 0.93]}>
+            <sphereGeometry args={[0.09, 12, 10]} />
+            <meshStandardMaterial color="#2b1e16" roughness={0.3} />
+          </mesh>
+          {[-0.25, 0.25].map((ex, i) => (
+            <mesh key={`eye-${i}`} position={[ex, 2.52, 0.68]}>
+              <sphereGeometry args={[0.065, 10, 10]} />
+              <meshStandardMaterial color="#181310" roughness={0.2} />
+            </mesh>
+          ))}
+          {/* Rounded ears */}
+          {[-0.56, 0.56].map((ex, i) => (
+            <mesh key={`ear-${i}`} position={[ex, 2.95, 0.04]} castShadow>
+              <sphereGeometry args={[0.26, 16, 12]} />
+              <meshStandardMaterial color={prop.color} roughness={0.95} />
+            </mesh>
+          ))}
+          {/* Seated outstretched legs + paw pads */}
+          {[-0.58, 0.58].map((lx, i) => (
+            <group key={`leg-${i}`} position={[lx, 0.42, 0.78]} rotation={[0.2, lx > 0 ? -0.35 : 0.35, 0]}>
+              <mesh scale={[0.85, 0.78, 1.35]} castShadow>
+                <sphereGeometry args={[0.42, 16, 12]} />
+                <meshStandardMaterial color={prop.color} roughness={0.95} />
+              </mesh>
+              <mesh position={[0, 0, 0.52]} scale={[0.65, 0.6, 0.2]}>
+                <sphereGeometry args={[0.36, 14, 10]} />
+                <meshStandardMaterial color="#f5eadc" roughness={0.92} />
+              </mesh>
+            </group>
+          ))}
+          {/* Arms */}
+          {[-0.86, 0.86].map((ax, i) => (
+            <mesh
+              key={`arm-${i}`}
+              position={[ax, 1.48, 0.26]}
+              rotation={[0.35, 0, ax > 0 ? -0.45 : 0.45]}
+              scale={[0.72, 1.28, 0.72]}
+              castShadow
+            >
+              <sphereGeometry args={[0.34, 14, 12]} />
+              <meshStandardMaterial color={prop.color} roughness={0.95} />
+            </mesh>
+          ))}
+          {/* Satin Neck Bow */}
+          <mesh position={[0, 1.78, 0.52]}>
+            <torusGeometry args={[0.16, 0.06, 8, 16]} />
+            <meshStandardMaterial color="#d4af37" roughness={0.35} metalness={0.25} />
+          </mesh>
+        </group>
+      )}
+
+      {/* 14. LUSH FLOOR FLORAL MEADOW RUNNER */}
+      {prop.type === 'floral-meadow' && (
+        <group>
+          {/* Greenery mound base */}
+          {[-1.5, -0.75, 0, 0.75, 1.5].map((mx, i) => (
+            <mesh key={`gm-${i}`} position={[mx, 0.42 + (i % 2) * 0.14, (i % 3 - 1) * 0.18]} castShadow>
+              <dodecahedronGeometry args={[0.62, 1]} />
+              <meshStandardMaterial color={i % 2 === 0 ? '#24582a' : '#2d6833'} roughness={0.9} />
+            </mesh>
+          ))}
+          {/* Blooming rose clusters nestled along the meadow */}
+          {[
+            [-1.55, 0.85, 0.22, 0.28],
+            [-1.05, 0.96, -0.1, 0.3],
+            [-0.45, 1.05, 0.24, 0.34],
+            [0.08, 1.12, -0.05, 0.36],
+            [0.58, 1.02, 0.25, 0.32],
+            [1.12, 0.94, -0.12, 0.3],
+            [1.58, 0.82, 0.18, 0.26],
+            [-0.78, 0.74, 0.42, 0.24],
+            [0.82, 0.72, 0.4, 0.25],
+          ].map(([rx, ry, rz, rr], i) => (
+            <mesh key={`fr-${i}`} position={[rx, ry, rz]} castShadow>
+              <dodecahedronGeometry args={[rr, 1]} />
+              <meshStandardMaterial
+                color={i % 3 === 0 ? '#ffffff' : prop.color}
+                roughness={0.55}
+              />
+            </mesh>
+          ))}
+        </group>
+      )}
+
+      {/* 15. GLASS CYLINDER PILLAR CANDLE CLUSTER */}
+      {prop.type === 'candle-cluster' && (
+        <group>
+          {[
+            { x: -0.45, z: 0.18, h: 1.55, r: 0.22 },
+            { x: 0.05, z: -0.2, h: 2.05, r: 0.24 },
+            { x: 0.5, z: 0.15, h: 1.25, r: 0.21 },
+          ].map((c, i) => (
+            <group key={i} position={[c.x, 0, c.z]}>
+              {/* Clear hurricane glass cylinder */}
+              <mesh position={[0, c.h / 2, 0]}>
+                <cylinderGeometry args={[c.r, c.r, c.h, 18, 1, true]} />
+                <meshPhysicalMaterial
+                  color="#ffffff"
+                  transparent
+                  opacity={0.28}
+                  roughness={0.08}
+                  clearcoat={1}
+                  side={THREE.DoubleSide}
+                  depthWrite={false}
+                />
+              </mesh>
+              {/* Ivory wax pillar */}
+              <mesh position={[0, c.h * 0.36, 0]} castShadow>
+                <cylinderGeometry args={[c.r * 0.68, c.r * 0.68, c.h * 0.7, 16]} />
+                <meshStandardMaterial color={prop.color} roughness={0.6} />
+              </mesh>
+              {/* Warm glowing candle flame */}
+              <mesh position={[0, c.h * 0.75, 0]}>
+                <sphereGeometry args={[0.075, 10, 10]} />
+                <meshStandardMaterial
+                  color="#fff8d6"
+                  emissive="#ffae34"
+                  emissiveIntensity={3.5}
+                  toneMapped={false}
+                />
+              </mesh>
+            </group>
+          ))}
+          <pointLight position={[0, 1.8, 0]} color="#ffbe5c" intensity={4.5} distance={7.5} decay={2} />
+        </group>
+      )}
+
+      {/* 16. MOROCCAN / ARCHITECTURAL GOLD FLOOR LANTERN PAIR */}
+      {prop.type === 'lantern-set' && (
+        <group>
+          {[
+            { x: -0.45, z: 0.15, h: 2.0, w: 0.76 },
+            { x: 0.48, z: -0.15, h: 1.45, w: 0.62 },
+          ].map((l, i) => (
+            <group key={i} position={[l.x, 0, l.z]}>
+              {/* Base & top frame */}
+              <mesh position={[0, 0.08, 0]} castShadow>
+                <boxGeometry args={[l.w, 0.14, l.w]} />
+                <meshStandardMaterial color={prop.color} metalness={0.86} roughness={0.24} />
+              </mesh>
+              <mesh position={[0, l.h, 0]} castShadow>
+                <boxGeometry args={[l.w, 0.12, l.w]} />
+                <meshStandardMaterial color={prop.color} metalness={0.86} roughness={0.24} />
+              </mesh>
+              {/* Pyramid roof + ring handle */}
+              <mesh position={[0, l.h + 0.24, 0]} rotation={[0, Math.PI / 4, 0]}>
+                <coneGeometry args={[l.w * 0.66, 0.36, 4]} />
+                <meshStandardMaterial color={prop.color} metalness={0.86} roughness={0.24} />
+              </mesh>
+              {/* 4 corner posts */}
+              {[-l.w / 2 + 0.04, l.w / 2 - 0.04].map((px) =>
+                [-l.w / 2 + 0.04, l.w / 2 - 0.04].map((pz) => (
+                  <mesh key={`lp-${px}-${pz}`} position={[px, l.h / 2, pz]}>
+                    <boxGeometry args={[0.05, l.h, 0.05]} />
+                    <meshStandardMaterial color={prop.color} metalness={0.86} roughness={0.24} />
+                  </mesh>
+                ))
+              )}
+              {/* Warm glowing inner candle */}
+              <mesh position={[0, l.h * 0.35, 0]}>
+                <cylinderGeometry args={[0.14, 0.14, l.h * 0.55, 14]} />
+                <meshStandardMaterial color="#fff4dc" roughness={0.6} />
+              </mesh>
+              <mesh position={[0, l.h * 0.68, 0]}>
+                <sphereGeometry args={[0.08, 10, 10]} />
+                <meshStandardMaterial
+                  color="#fff8d6"
+                  emissive="#ffb545"
+                  emissiveIntensity={3.4}
+                  toneMapped={false}
+                />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      )}
+
+      {/* 17. BOHO RATTAN PEACOCK THRONE CHAIR */}
+      {prop.type === 'peacock-chair' && (
+        <group>
+          {/* Hourglass woven rattan pedestal base */}
+          <mesh position={[0, 0.72, 0]} castShadow>
+            <cylinderGeometry args={[0.92, 1.05, 1.44, 24]} />
+            <meshStandardMaterial color={prop.color} roughness={0.82} />
+          </mesh>
+          {/* Cream plush round seat cushion */}
+          <mesh position={[0, 1.56, 0]} castShadow>
+            <cylinderGeometry args={[0.95, 0.95, 0.28, 24]} />
+            <meshStandardMaterial color="#f8f3ea" roughness={0.88} />
+          </mesh>
+          {/* Iconic tall fanned peacock backrest */}
+          <mesh position={[0, 3.35, -0.78]} scale={[1.0, 1.25, 0.12]} castShadow>
+            <cylinderGeometry args={[1.65, 1.65, 0.85, 28]} />
+            <meshStandardMaterial color={prop.color} roughness={0.82} />
+          </mesh>
+          {/* Outer woven halo rim */}
+          <mesh position={[0, 3.35, -0.78]} scale={[1.0, 1.25, 1.0]}>
+            <torusGeometry args={[1.68, 0.08, 10, 36]} />
+            <meshStandardMaterial color={prop.color} roughness={0.78} />
+          </mesh>
+          {/* Curved rattan armrests */}
+          {[-0.95, 0.95].map((ax, i) => (
+            <mesh key={i} position={[ax, 2.08, -0.05]} rotation={[0.2, 0, ax > 0 ? -0.18 : 0.18]}>
+              <torusGeometry args={[0.55, 0.065, 8, 18, Math.PI]} />
+              <meshStandardMaterial color={prop.color} roughness={0.8} />
+            </mesh>
+          ))}
+        </group>
+      )}
+
+      {/* 18. CLEAR ACRYLIC & GOLD FRAME PLINTH */}
+      {prop.type === 'acrylic-plinth' && (
+        <group>
+          {/* Transparent glass/acrylic box */}
+          <mesh position={[0, 1.35, 0]}>
+            <boxGeometry args={[1.45, 2.7, 1.45]} />
+            <meshPhysicalMaterial
+              color="#ffffff"
+              transparent
+              opacity={0.26}
+              roughness={0.06}
+              clearcoat={1}
+              depthWrite={false}
+            />
+          </mesh>
+          {/* Brushed gold architectural frame edges */}
+          {[-0.72, 0.72].map((ex) =>
+            [-0.72, 0.72].map((ez) => (
+              <mesh key={`ap-${ex}-${ez}`} position={[ex, 1.35, ez]}>
+                <boxGeometry args={[0.06, 2.72, 0.06]} />
+                <meshStandardMaterial color={prop.color} metalness={0.88} roughness={0.2} />
+              </mesh>
+            ))
+          )}
+          <mesh position={[0, 2.7, 0]}>
+            <boxGeometry args={[1.5, 0.06, 1.5]} />
+            <meshStandardMaterial color={prop.color} metalness={0.88} roughness={0.2} />
+          </mesh>
+          <mesh position={[0, 0.04, 0]}>
+            <boxGeometry args={[1.5, 0.06, 1.5]} />
+            <meshStandardMaterial color={prop.color} metalness={0.88} roughness={0.2} />
+          </mesh>
+        </group>
+      )}
+
+      {/* 19. GLOWING FLOOR CRESCENT MOON LAMP */}
+      {prop.type === 'crescent-lamp' && (
+        <group>
+          <mesh position={[0, 0.1, 0]} castShadow>
+            <cylinderGeometry args={[0.72, 0.8, 0.2, 24]} />
+            <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.22} />
+          </mesh>
+          <mesh position={[0, 0.55, 0]}>
+            <cylinderGeometry args={[0.06, 0.08, 0.8, 12]} />
+            <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.22} />
+          </mesh>
+          {/* Glowing Crescent Arc */}
+          <mesh position={[0, 2.45, 0]} rotation={[0, 0, Math.PI * 0.65]}>
+            <torusGeometry args={[1.45, 0.22, 16, 40, Math.PI * 1.28]} />
+            <meshStandardMaterial
+              color={prop.color}
+              emissive={prop.color}
+              emissiveIntensity={2.2}
+              toneMapped={false}
+            />
+          </mesh>
+          <pointLight position={[0, 2.5, 0.6]} color={prop.color} intensity={5} distance={9} decay={2} />
+        </group>
+      )}
+
+      {/* 20. TALL CERAMIC FLOOR URN WITH FEATHERY PAMPAS GRASS */}
+      {prop.type === 'pampas-vase' && (
+        <group>
+          {/* Sculpted amphora ceramic floor vase */}
+          <mesh position={[0, 0.95, 0]} castShadow>
+            <cylinderGeometry args={[0.42, 0.36, 1.9, 20]} />
+            <meshStandardMaterial color="#f2ece1" roughness={0.68} />
+          </mesh>
+          <mesh position={[0, 1.95, 0]}>
+            <cylinderGeometry args={[0.26, 0.42, 0.35, 20]} />
+            <meshStandardMaterial color="#f2ece1" roughness={0.68} />
+          </mesh>
+          {/* Feathery champagne pampas grass plumes */}
+          {[
+            [0, 3.3, 0, 0.06, 0.08],
+            [-0.25, 3.05, 0.14, 0.18, 0.28],
+            [0.26, 3.1, -0.1, -0.16, -0.25],
+            [-0.12, 2.85, -0.22, -0.22, 0.15],
+            [0.16, 2.9, 0.24, 0.24, -0.18],
+          ].map(([px, py, pz, rx, rz], i) => (
+            <group key={i} position={[px, py, pz]} rotation={[rx, 0, rz]}>
+              <mesh position={[0, -0.75, 0]}>
+                <cylinderGeometry args={[0.018, 0.022, 1.5, 6]} />
+                <meshStandardMaterial color="#c4b08e" roughness={0.85} />
+              </mesh>
+              <mesh scale={[0.55, 1.45, 0.55]} castShadow>
+                <dodecahedronGeometry args={[0.36, 1]} />
+                <meshStandardMaterial color={prop.color} roughness={0.96} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      )}
     </group>
   );
 };
@@ -583,11 +1063,11 @@ export const StageProps3D: React.FC = () => {
     <group position={[0, stageHeight, stageCenterZ]}>
       {props.map((prop) => {
         let elevateY = 0;
-        if (prop.type === 'cake') {
+        if (prop.type === 'cake' || prop.type === 'cake-stand') {
           const supportingPlinth = props.find(
             (p) =>
-              p.type === 'plinth' &&
-              Math.hypot(p.x - prop.x, p.z - prop.z) < 0.75 * p.scale
+              (p.type === 'plinth' || p.type === 'acrylic-plinth') &&
+              Math.hypot(p.x - prop.x, p.z - prop.z) < 0.85 * p.scale
           );
           if (supportingPlinth) {
             elevateY = 2.74 * supportingPlinth.scale;

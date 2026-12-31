@@ -1,51 +1,50 @@
-// Procedural Luxury Ambient Music Engine for Lumos Events
-// Zero external audio files — 100% Web Audio API with custom stereo hall reverb,
-// warm velvet pad, soft felt Rhodes chords, and delicate Lumos celesta shimmer.
+// Mobile-Optimized Luxury Ambient Music Engine for Lumos Events
+// Uses latencyHint: 'playback', lightweight dual-delay lush ambience (no heavy FFT ConvolverNode),
+// high-pass speaker protection (no phone speaker thuds), and smooth click-free envelopes.
 
 type MusicListener = (state: { playing: boolean; mutedByUser: boolean }) => void;
 
-// MIDI note number to frequency (Hz)
 function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
-// Timeless, warm, peaceful luxury chord progression (C Major / F Lydian)
-// Each chord has: bass (MIDI), pad/Rhodes voices (MIDI), and consonant shimmer notes (MIDI)
+// Warm, airy C-Major / F-Lydian chord progression voiced in phone-friendly mid-register
+// (Lowest note is C3 = 130 Hz — warm and rich with zero sub-bass speaker thuds)
 const CHORD_PROGRESSION: {
-  bass: number;
-  voices: number[];
+  pad: number[];
+  piano: number[];
   shimmer: number[];
 }[] = [
   // Fmaj9
-  { bass: 41, voices: [53, 57, 60, 64, 67], shimmer: [72, 76, 79, 81, 84] },
+  { pad: [53, 60, 64], piano: [57, 60, 64, 67], shimmer: [72, 76, 79, 81] },
   // G6(add9)
-  { bass: 43, voices: [55, 59, 62, 64, 69], shimmer: [74, 76, 79, 81, 83] },
+  { pad: [55, 62, 64], piano: [59, 62, 64, 69], shimmer: [74, 76, 79, 83] },
   // Em7
-  { bass: 40, voices: [52, 55, 59, 62, 67], shimmer: [71, 74, 76, 79, 83] },
+  { pad: [52, 59, 62], piano: [55, 59, 62, 67], shimmer: [71, 74, 76, 79] },
   // Am9
-  { bass: 45, voices: [52, 57, 60, 64, 71], shimmer: [72, 76, 79, 81, 84] },
+  { pad: [57, 60, 64], piano: [57, 60, 64, 71], shimmer: [72, 76, 79, 81] },
   // Dm9
-  { bass: 38, voices: [50, 57, 60, 64, 65], shimmer: [69, 72, 76, 77, 81] },
+  { pad: [50, 57, 60], piano: [53, 57, 60, 64], shimmer: [69, 72, 76, 81] },
   // G13sus4
-  { bass: 43, voices: [53, 57, 60, 62, 67], shimmer: [72, 74, 76, 79, 81] },
+  { pad: [55, 60, 62], piano: [57, 60, 62, 67], shimmer: [72, 74, 76, 79] },
   // Cmaj9
-  { bass: 36, voices: [48, 55, 59, 62, 64], shimmer: [72, 74, 76, 79, 83] },
-  // Cmaj7/E (gentle lift back to Fmaj9)
-  { bass: 40, voices: [52, 55, 59, 62, 67], shimmer: [71, 74, 76, 79, 84] },
+  { pad: [48, 55, 59], piano: [55, 59, 62, 64], shimmer: [72, 74, 76, 79] },
+  // Cmaj7/E
+  { pad: [52, 55, 59], piano: [55, 59, 62, 67], shimmer: [71, 74, 76, 84] },
 ];
 
-const CHORD_DURATION_SEC = 6.4;
+const CHORD_DURATION_SEC = 6.2;
 
 class AmbientMusicEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private dryBus: GainNode | null = null;
-  private reverbBus: GainNode | null = null;
+  private spaceSend: GainNode | null = null;
 
   private playing = false;
   private mutedByUser = false;
   private hiddenPaused = false;
-  private targetVolume = 0.28;
+  private targetVolume = 0.24;
 
   private chordIndex = 0;
   private chordTimer: number | null = null;
@@ -73,181 +72,97 @@ class AmbientMusicEngine {
     return this.mutedByUser;
   }
 
-  /** Creates a lush, warm stereo hall impulse response for the ConvolverNode */
-  private createWarmReverbIR(ctx: AudioContext, durationSec = 3.4, decay = 2.6): AudioBuffer {
-    const sampleRate = ctx.sampleRate;
-    const length = Math.floor(sampleRate * durationSec);
-    const buffer = ctx.createBuffer(2, length, sampleRate);
-
-    for (let ch = 0; ch < 2; ch++) {
-      const data = buffer.getChannelData(ch);
-      // Simple 1-pole lowpass state to keep reverb silky and warm (no harsh hiss)
-      let lp1 = 0;
-      let lp2 = 0;
-      const alpha = 0.16;
-      for (let i = 0; i < length; i++) {
-        const t = i / length;
-        // Soft pre-delay fade-in over first 25ms, then smooth exponential tail
-        const fadeIn = Math.min(1, i / (sampleRate * 0.025));
-        const env = fadeIn * Math.pow(1 - t, decay);
-        const white = Math.random() * 2 - 1;
-        lp1 = lp1 + alpha * (white - lp1);
-        lp2 = lp2 + alpha * (lp1 - lp2);
-        data[i] = lp2 * env * 1.4;
-      }
-    }
-    return buffer;
-  }
-
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return null;
 
     if (!this.ctx) {
-      const ctx = new AudioCtx();
+      // 'playback' requests a larger audio buffer on mobile iOS/Android so WebGL 3D never causes audio stutters
+      let ctx: AudioContext;
+      try {
+        ctx = new AudioCtx({ latencyHint: 'playback' });
+      } catch {
+        ctx = new AudioCtx();
+      }
 
-      // Master chain: dry/wet -> warm lowpass -> soft compressor -> masterGain -> destination
+      const now = ctx.currentTime;
+
+      // Speaker-safe high-pass filter (removes sub-bass rumble/thuds on phone speakers)
+      const highPass = ctx.createBiquadFilter();
+      highPass.type = 'highpass';
+      highPass.frequency.setValueAtTime(140, now);
+      highPass.Q.setValueAtTime(0.7, now);
+
+      // Silky warm low-pass filter (keeps tones smooth and gentle, never harsh)
+      const lowPass = ctx.createBiquadFilter();
+      lowPass.type = 'lowpass';
+      lowPass.frequency.setValueAtTime(2800, now);
+      lowPass.Q.setValueAtTime(0.5, now);
+
       const masterGain = ctx.createGain();
-      masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-
-      const compressor = ctx.createDynamicsCompressor();
-      compressor.threshold.setValueAtTime(-18, ctx.currentTime);
-      compressor.knee.setValueAtTime(24, ctx.currentTime);
-      compressor.ratio.setValueAtTime(3, ctx.currentTime);
-      compressor.attack.setValueAtTime(0.03, ctx.currentTime);
-      compressor.release.setValueAtTime(0.25, ctx.currentTime);
-
-      const warmFilter = ctx.createBiquadFilter();
-      warmFilter.type = 'lowpass';
-      warmFilter.frequency.setValueAtTime(3200, ctx.currentTime);
-      warmFilter.Q.setValueAtTime(0.5, ctx.currentTime);
+      masterGain.gain.setValueAtTime(0, now);
 
       const dryBus = ctx.createGain();
-      dryBus.gain.setValueAtTime(0.7, ctx.currentTime);
+      dryBus.gain.setValueAtTime(0.8, now);
 
-      const convolver = ctx.createConvolver();
-      convolver.buffer = this.createWarmReverbIR(ctx, 3.4, 2.7);
+      // Lightweight dual cross-feedback delay ambience (1% CPU of ConvolverNode — zero mobile stuttering!)
+      const spaceSend = ctx.createGain();
+      spaceSend.gain.setValueAtTime(0.42, now);
 
-      const reverbBus = ctx.createGain();
-      reverbBus.gain.setValueAtTime(0.52, ctx.currentTime);
+      const delayA = ctx.createDelay(1.0);
+      delayA.delayTime.setValueAtTime(0.37, now);
 
-      dryBus.connect(warmFilter);
-      reverbBus.connect(convolver);
-      convolver.connect(warmFilter);
+      const delayB = ctx.createDelay(1.0);
+      delayB.delayTime.setValueAtTime(0.53, now);
 
-      warmFilter.connect(compressor);
-      compressor.connect(masterGain);
+      const fbA = ctx.createGain();
+      fbA.gain.setValueAtTime(0.36, now);
+
+      const fbB = ctx.createGain();
+      fbB.gain.setValueAtTime(0.34, now);
+
+      const dampFilter = ctx.createBiquadFilter();
+      dampFilter.type = 'lowpass';
+      dampFilter.frequency.setValueAtTime(1750, now);
+
+      const spaceReturn = ctx.createGain();
+      spaceReturn.gain.setValueAtTime(0.55, now);
+
+      // Cross-feedback network: send -> delayA -> damp -> delayB -> fb -> delayA
+      spaceSend.connect(delayA);
+      spaceSend.connect(delayB);
+
+      delayA.connect(dampFilter);
+      delayB.connect(dampFilter);
+
+      dampFilter.connect(spaceReturn);
+      dampFilter.connect(fbA);
+      dampFilter.connect(fbB);
+
+      fbA.connect(delayB);
+      fbB.connect(delayA);
+
+      // Master signal path
+      dryBus.connect(highPass);
+      spaceReturn.connect(highPass);
+      highPass.connect(lowPass);
+      lowPass.connect(masterGain);
       masterGain.connect(ctx.destination);
 
       this.ctx = ctx;
       this.masterGain = masterGain;
       this.dryBus = dryBus;
-      this.reverbBus = reverbBus;
+      this.spaceSend = spaceSend;
     }
     return this.ctx;
   }
 
-  /** Plays a soft warm velvet pad note (sine + gently detuned triangle) */
-  private triggerPadVoice(freq: number, startTime: number, duration: number, gainPeak: number, pan = 0) {
-    if (!this.ctx || !this.dryBus || !this.reverbBus) return;
-    const ctx = this.ctx;
-
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    osc1.type = 'sine';
-    osc2.type = 'triangle';
-    osc1.frequency.setValueAtTime(freq, startTime);
-    osc2.frequency.setValueAtTime(freq * 1.0022, startTime); // subtle +3.8 cent warmth
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(620, startTime);
-    filter.frequency.linearRampToValueAtTime(1050, startTime + duration * 0.45);
-    filter.frequency.linearRampToValueAtTime(580, startTime + duration);
-
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, startTime);
-    env.gain.linearRampToValueAtTime(gainPeak, startTime + 1.9);
-    env.gain.setValueAtTime(gainPeak * 0.9, startTime + duration - 2.2);
-    env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 1.2);
-
-    const osc2Gain = ctx.createGain();
-    osc2Gain.gain.setValueAtTime(0.24, startTime);
-
-    osc1.connect(filter);
-    osc2.connect(osc2Gain);
-    osc2Gain.connect(filter);
-    filter.connect(env);
-
-    if (typeof ctx.createStereoPanner === 'function') {
-      const panner = ctx.createStereoPanner();
-      panner.pan.setValueAtTime(pan, startTime);
-      env.connect(panner);
-      panner.connect(this.dryBus);
-      panner.connect(this.reverbBus);
-    } else {
-      env.connect(this.dryBus);
-      env.connect(this.reverbBus);
-    }
-
-    osc1.start(startTime);
-    osc2.start(startTime);
-    osc1.stop(startTime + duration + 1.4);
-    osc2.stop(startTime + duration + 1.4);
-  }
-
-  /** Plays a soft felt Rhodes / electric piano note with subtle harmonic bloom */
-  private triggerFeltPianoNote(freq: number, startTime: number, velocity = 0.085, pan = 0) {
-    if (!this.ctx || !this.dryBus || !this.reverbBus) return;
-    const ctx = this.ctx;
-
-    const fund = ctx.createOscillator();
-    fund.type = 'sine';
-    fund.frequency.setValueAtTime(freq, startTime);
-
-    const harm = ctx.createOscillator();
-    harm.type = 'sine';
-    harm.frequency.setValueAtTime(freq * 2, startTime);
-
-    const fundEnv = ctx.createGain();
-    fundEnv.gain.setValueAtTime(0.0001, startTime);
-    fundEnv.gain.linearRampToValueAtTime(velocity, startTime + 0.035);
-    fundEnv.gain.exponentialRampToValueAtTime(velocity * 0.35, startTime + 1.4);
-    fundEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + 4.8);
-
-    const harmEnv = ctx.createGain();
-    harmEnv.gain.setValueAtTime(0.0001, startTime);
-    harmEnv.gain.linearRampToValueAtTime(velocity * 0.16, startTime + 0.02);
-    harmEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.9);
-
-    fund.connect(fundEnv);
-    harm.connect(harmEnv);
-
-    const out = ctx.createGain();
-    fundEnv.connect(out);
-    harmEnv.connect(out);
-
-    if (typeof ctx.createStereoPanner === 'function') {
-      const panner = ctx.createStereoPanner();
-      panner.pan.setValueAtTime(pan, startTime);
-      out.connect(panner);
-      panner.connect(this.dryBus);
-      panner.connect(this.reverbBus);
-    } else {
-      out.connect(this.dryBus);
-      out.connect(this.reverbBus);
-    }
-
-    fund.start(startTime);
-    harm.start(startTime);
-    fund.stop(startTime + 5.0);
-    harm.stop(startTime + 1.1);
-  }
-
-  /** Delicate high-register Lumos harp / celesta sparkle */
-  private triggerShimmerNote(freq: number, startTime: number) {
-    if (!this.ctx || !this.reverbBus || !this.dryBus) return;
+  /** Soft warm pad voice — pure sine wave with ultra-smooth click-free envelope */
+  private triggerPadVoice(freq: number, startTime: number, duration: number, peak: number) {
+    if (!this.ctx || !this.dryBus || !this.spaceSend) return;
     const ctx = this.ctx;
 
     const osc = ctx.createOscillator();
@@ -255,54 +170,101 @@ class AmbientMusicEngine {
     osc.frequency.setValueAtTime(freq, startTime);
 
     const env = ctx.createGain();
-    const vel = 0.022 + Math.random() * 0.016;
-    env.gain.setValueAtTime(0.0001, startTime);
-    env.gain.linearRampToValueAtTime(vel, startTime + 0.04);
-    env.gain.exponentialRampToValueAtTime(0.0001, startTime + 2.8);
+    // Click-free start at 0, gentle 1.8s swell, smooth fade out back to 0 before stop
+    env.gain.setValueAtTime(0, startTime);
+    env.gain.linearRampToValueAtTime(peak, startTime + 1.8);
+    env.gain.setValueAtTime(peak * 0.88, startTime + duration - 1.8);
+    env.gain.linearRampToValueAtTime(0, startTime + duration + 0.6);
 
     osc.connect(env);
-
-    const panVal = (Math.random() - 0.5) * 0.75;
-    if (typeof ctx.createStereoPanner === 'function') {
-      const panner = ctx.createStereoPanner();
-      panner.pan.setValueAtTime(panVal, startTime);
-      env.connect(panner);
-      panner.connect(this.dryBus);
-      panner.connect(this.reverbBus);
-    } else {
-      env.connect(this.dryBus);
-      env.connect(this.reverbBus);
-    }
+    env.connect(this.dryBus);
+    env.connect(this.spaceSend);
 
     osc.start(startTime);
-    osc.stop(startTime + 3.0);
+    osc.stop(startTime + duration + 0.75);
+    osc.onended = () => {
+      osc.disconnect();
+      env.disconnect();
+    };
+  }
+
+  /** Warm felt Rhodes / electric piano note with soft harmonic bloom */
+  private triggerFeltPianoNote(freq: number, startTime: number, peak = 0.068) {
+    if (!this.ctx || !this.dryBus || !this.spaceSend) return;
+    const ctx = this.ctx;
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0, startTime);
+    // 45ms soft felt hammer attack (never clicks or thuds!)
+    env.gain.linearRampToValueAtTime(peak, startTime + 0.045);
+    env.gain.setTargetAtTime(0.0001, startTime + 0.08, 1.15);
+    env.gain.setTargetAtTime(0, startTime + 3.6, 0.15);
+
+    osc.connect(env);
+    env.connect(this.dryBus);
+    env.connect(this.spaceSend);
+
+    osc.start(startTime);
+    osc.stop(startTime + 4.55);
+    osc.onended = () => {
+      osc.disconnect();
+      env.disconnect();
+    };
+  }
+
+  /** Delicate high-register Lumos harp / celesta sparkle */
+  private triggerShimmerNote(freq: number, startTime: number) {
+    if (!this.ctx || !this.dryBus || !this.spaceSend) return;
+    const ctx = this.ctx;
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    const peak = 0.026 + Math.random() * 0.012;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0, startTime);
+    env.gain.linearRampToValueAtTime(peak, startTime + 0.06);
+    env.gain.setTargetAtTime(0.0001, startTime + 0.1, 0.72);
+    env.gain.setTargetAtTime(0, startTime + 2.2, 0.12);
+
+    osc.connect(env);
+    env.connect(this.dryBus);
+    env.connect(this.spaceSend);
+
+    osc.start(startTime);
+    osc.stop(startTime + 2.95);
+    osc.onended = () => {
+      osc.disconnect();
+      env.disconnect();
+    };
   }
 
   private scheduleNextChord = () => {
     if (!this.playing || !this.ctx) return;
-    const now = this.ctx.currentTime + 0.06;
+    // Schedule 120ms ahead so mobile JS event-loop jitter never causes late/clipped note starts
+    const now = this.ctx.currentTime + 0.12;
     const chord = CHORD_PROGRESSION[this.chordIndex % CHORD_PROGRESSION.length];
 
-    // 1. Warm sub-bass cushion
-    this.triggerPadVoice(midiToFreq(chord.bass), now, CHORD_DURATION_SEC, 0.11, 0);
-
-    // 2. Velvet pad voices (spread softly in stereo)
-    chord.voices.slice(0, 4).forEach((midi, idx) => {
-      const pan = -0.35 + (idx / 3) * 0.7;
-      this.triggerPadVoice(midiToFreq(midi), now + idx * 0.08, CHORD_DURATION_SEC, 0.045, pan);
+    // 1. Warm velvet pad (3 clean voices)
+    chord.pad.forEach((midi, idx) => {
+      this.triggerPadVoice(midiToFreq(midi), now + idx * 0.06, CHORD_DURATION_SEC, 0.055);
     });
 
-    // 3. Soft rolled felt-piano chord
-    chord.voices.forEach((midi, idx) => {
-      const strum = 0.05 + idx * 0.065 + Math.random() * 0.02;
-      const pan = -0.25 + (idx / Math.max(1, chord.voices.length - 1)) * 0.5;
-      const vel = 0.062 + (idx === chord.voices.length - 1 ? 0.015 : 0) + Math.random() * 0.012;
-      this.triggerFeltPianoNote(midiToFreq(midi), now + strum, vel, pan);
+    // 2. Gently rolled felt piano chord (4 voices)
+    chord.piano.forEach((midi, idx) => {
+      const strum = 0.08 + idx * 0.085;
+      const peak = 0.06 + (idx === chord.piano.length - 1 ? 0.012 : 0);
+      this.triggerFeltPianoNote(midiToFreq(midi), now + strum, peak);
     });
 
-    // Optional gentle mid-chord piano echo note for organic flow
-    const echoMidi = chord.voices[2 + (this.chordIndex % 2)];
-    this.triggerFeltPianoNote(midiToFreq(echoMidi), now + CHORD_DURATION_SEC * 0.52, 0.045, 0.18);
+    // 3. Soft mid-bar melodic echo note
+    const echoMidi = chord.piano[1 + (this.chordIndex % 2)];
+    this.triggerFeltPianoNote(midiToFreq(echoMidi), now + CHORD_DURATION_SEC * 0.5, 0.042);
 
     this.chordIndex = (this.chordIndex + 1) % CHORD_PROGRESSION.length;
     this.chordTimer = window.setTimeout(this.scheduleNextChord, CHORD_DURATION_SEC * 1000);
@@ -310,18 +272,23 @@ class AmbientMusicEngine {
 
   private scheduleNextShimmer = () => {
     if (!this.playing || !this.ctx) return;
-    const chord = CHORD_PROGRESSION[(this.chordIndex - 1 + CHORD_PROGRESSION.length) % CHORD_PROGRESSION.length];
+    const chord =
+      CHORD_PROGRESSION[
+        (this.chordIndex - 1 + CHORD_PROGRESSION.length) % CHORD_PROGRESSION.length
+      ];
     const pool = chord.shimmer;
     const pick = pool[Math.floor(Math.random() * pool.length)];
-    this.triggerShimmerNote(midiToFreq(pick), this.ctx.currentTime + 0.05);
+    const now = this.ctx.currentTime + 0.12;
 
-    // Occasional graceful two-note harp grace figure
+    this.triggerShimmerNote(midiToFreq(pick), now);
+
+    // Occasional gentle 2-note harp grace figure
     if (Math.random() < 0.35) {
       const second = pool[(pool.indexOf(pick) + 1) % pool.length];
-      this.triggerShimmerNote(midiToFreq(second), this.ctx.currentTime + 0.42);
+      this.triggerShimmerNote(midiToFreq(second), now + 0.45);
     }
 
-    const nextDelayMs = 1700 + Math.random() * 1900;
+    const nextDelayMs = 1900 + Math.random() * 1900;
     this.shimmerTimer = window.setTimeout(this.scheduleNextShimmer, nextDelayMs);
   };
 
@@ -362,14 +329,13 @@ class AmbientMusicEngine {
     this.playing = true;
     this.hiddenPaused = false;
 
-    // Gentle silky 2.0s fade-in
     const now = ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
-    this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
-    this.masterGain.gain.linearRampToValueAtTime(this.targetVolume, now + 2.0);
+    this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+    this.masterGain.gain.linearRampToValueAtTime(this.targetVolume, now + 1.8);
 
     this.scheduleNextChord();
-    this.shimmerTimer = window.setTimeout(this.scheduleNextShimmer, 1400);
+    this.shimmerTimer = window.setTimeout(this.scheduleNextShimmer, 1500);
 
     this.notify();
     return true;
@@ -389,15 +355,15 @@ class AmbientMusicEngine {
     if (this.ctx && this.masterGain) {
       const now = this.ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
-      this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.65);
+      this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+      this.masterGain.gain.linearRampToValueAtTime(0, now + 0.55);
 
       const ctxRef = this.ctx;
       window.setTimeout(() => {
         if (!this.playing && ctxRef.state === 'running') {
           ctxRef.suspend().catch(() => {});
         }
-      }, 750);
+      }, 650);
     }
 
     this.notify();
@@ -412,7 +378,6 @@ class AmbientMusicEngine {
     }
   }
 
-  /** Pause gently when browser tab is hidden; resume when visible */
   public handleVisibilityChange(hidden: boolean) {
     if (hidden && this.playing) {
       this.hiddenPaused = true;

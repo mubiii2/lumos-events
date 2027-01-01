@@ -322,23 +322,27 @@ const EstateGardenArchitecture: React.FC<{ lit: boolean; stageWidth: number; sta
   ];
 
   const bollardZ = [-2, 4, 10, 16, 22];
+  const terraceFrontZ = -10 + (stageDepth + 4.0) / 2;
+  const walkwayEndZ = 25;
+  const walkwayLength = Math.max(4, walkwayEndZ - terraceFrontZ);
+  const walkwayCenterZ = terraceFrontZ + walkwayLength / 2;
 
   return (
     <group>
-      {/* Warm Travertine Limestone Terrace Apron around Stage */}
-      <mesh position={[0, 0.03, -10]} receiveShadow>
-        <boxGeometry args={[stageWidth + 4.4, 0.06, stageDepth + 3.6]} />
-        <meshStandardMaterial color="#ddd3c2" roughness={0.78} metalness={0.04} />
-      </mesh>
-      {/* Subtle stone border trim */}
-      <mesh position={[0, 0.04, -10]} receiveShadow>
-        <boxGeometry args={[stageWidth + 4.8, 0.04, stageDepth + 4.0]} />
+      {/* Outer Stone Border Step (top face at y = 0.07) */}
+      <mesh position={[0, 0.035, -10]} receiveShadow>
+        <boxGeometry args={[stageWidth + 4.8, 0.07, stageDepth + 4.0]} />
         <meshStandardMaterial color="#bfb39f" roughness={0.82} />
       </mesh>
+      {/* Raised Warm Travertine Limestone Terrace Apron (top face at y = 0.11 — zero coplanar overlap!) */}
+      <mesh position={[0, 0.09, -10]} receiveShadow>
+        <boxGeometry args={[stageWidth + 4.3, 0.04, stageDepth + 3.5]} />
+        <meshStandardMaterial color="#ddd3c2" roughness={0.78} metalness={0.04} />
+      </mesh>
 
-      {/* Travertine Garden Walkway leading forward from stage */}
-      <mesh position={[0, 0.025, 10]} receiveShadow>
-        <boxGeometry args={[6.2, 0.05, 30]} />
+      {/* Travertine Garden Walkway starting cleanly at the front edge of the terrace (zero overlap!) */}
+      <mesh position={[0, 0.045, walkwayCenterZ]} receiveShadow>
+        <boxGeometry args={[6.2, 0.09, walkwayLength]} />
         <meshStandardMaterial color="#dad0be" roughness={0.8} />
       </mesh>
 
